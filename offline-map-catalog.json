@@ -1,148 +1,148 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-09T22:21:00.407Z",
   "regions": {
     "greece": {
-      "regionId": "greece",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:09:01Z",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
       "assets": {
+        "addressSearch": {
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/address_search_offline-greece-09.12.2026-22-43.sqlite",
+          "name": "address_search_offline-greece-09.12.2026-22-43.sqlite",
+          "sha256": "sha256:4a46829ea7f03171d21bd6b901dc96e1ec489be684b7c0e89a30b5b0167b412a",
+          "size": 45613056,
+          "uploadedAt": "2026-12-09T23:08:08Z",
+          "version": 1796856180000
+        },
         "map": {
-          "name": "maps-greece.pmtiles",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-greece.pmtiles",
-          "size": 330781950,
-          "sha256": "sha256:3cd23c5a22815bfbd2e300a257b0493223a8dfe2a9e996e4bf2e8e8e8587ae07",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:08:00Z"
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/maps-greece-09.12.2026-22-43.pmtiles",
+          "name": "maps-greece-09.12.2026-22-43.pmtiles",
+          "sha256": "sha256:86e904246e8ee4c19a846090b301ca15e0c0b7d5267d00b71c89ea8b1e66c7ef",
+          "size": 335928905,
+          "uploadedAt": "2026-12-09T23:08:18Z",
+          "version": 1796856180000
         },
         "routing": {
-          "name": "routing-greece.tar",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-greece.tar",
-          "size": 564295680,
-          "sha256": "sha256:c99c3a5d30fe3e980b9795bc963d52e7b5d0f6edd765034084ac833fb5e66c32",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:09:01Z"
-        },
-        "addressSearch": {
-          "name": "address_search_offline-greece.sqlite",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-greece.sqlite",
-          "size": 45641728,
-          "sha256": "sha256:b305e20ea9ad0ecc8765fcdc62f2e2d8c7bfd9ea1888e9dfa24c8aa5b6cc7ced",
-          "version": 0,
-          "uploadedAt": "2026-12-02T21:50:35Z"
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/routing-greece-09.12.2026-22-43.tar",
+          "name": "routing-greece-09.12.2026-22-43.tar",
+          "sha256": "sha256:9eedc753a0cb29e65dc9deb49654e4f85e8e42e19a5ab72e71ef6fb1b13661fd",
+          "size": 564531200,
+          "uploadedAt": "2026-12-09T23:08:21Z",
+          "version": 1796856180000
         }
-      }
+      },
+      "regionId": "greece",
+      "releaseTag": "offline-maps-greece-09.12.2026-22-43",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-09.12.2026-22-43",
+      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
+      "updatedAt": "2026-12-09T23:08:21Z"
     },
     "paraguay": {
-      "regionId": "paraguay",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:09:22Z",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
       "assets": {
+        "addressSearch": {
+          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-paraguay.sqlite",
+          "name": "address_search_offline-paraguay.sqlite",
+          "sha256": "sha256:6a12ac1095be2bd771b65dbb0b7f4d472a351744ad13acb026b5f6984965cf13",
+          "size": 14131200,
+          "uploadedAt": "2026-12-02T21:50:39Z",
+          "version": 0
+        },
         "map": {
-          "name": "maps-paraguay.pmtiles",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-paraguay.pmtiles",
-          "size": 117335804,
+          "name": "maps-paraguay.pmtiles",
           "sha256": "sha256:d3960d75d1c5874b848c026fae61038a3c033f3dfb9b507d38fd937cd285a31c",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:08:15Z"
+          "size": 117335804,
+          "uploadedAt": "2026-12-02T11:08:15Z",
+          "version": 0
         },
         "routing": {
-          "name": "routing-paraguay.tar",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-paraguay.tar",
-          "size": 124764160,
+          "name": "routing-paraguay.tar",
           "sha256": "sha256:64b0c6503985b46e311b14ea8bea180a511e3f6797342a78f0bd78f7cd8438ae",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:09:22Z"
-        },
-        "addressSearch": {
-          "name": "address_search_offline-paraguay.sqlite",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-paraguay.sqlite",
-          "size": 14131200,
-          "sha256": "sha256:6a12ac1095be2bd771b65dbb0b7f4d472a351744ad13acb026b5f6984965cf13",
-          "version": 0,
-          "uploadedAt": "2026-12-02T21:50:39Z"
+          "size": 124764160,
+          "uploadedAt": "2026-12-02T11:09:22Z",
+          "version": 0
         }
-      }
+      },
+      "regionId": "paraguay",
+      "releaseTag": "open-source-maps-test",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
+      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
+      "updatedAt": "2026-12-02T11:09:22Z"
     },
     "romania": {
-      "regionId": "romania",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:07:32Z",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
       "assets": {
+        "addressSearch": {
+          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-romania.sqlite",
+          "name": "address_search_offline-romania.sqlite",
+          "sha256": "sha256:a02345c642c80032a410a2db863cac75de2a94f2fa1053733ac0976bc7354697",
+          "size": 208965632,
+          "uploadedAt": "2026-12-02T21:50:19Z",
+          "version": 0
+        },
         "map": {
-          "name": "maps-romania.pmtiles",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-romania.pmtiles",
-          "size": 456417938,
+          "name": "maps-romania.pmtiles",
           "sha256": "sha256:02654647801d3100294f8224cf8c1752d9052372b8f6d3afb20ae1950dfd35b3",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:08:27Z"
+          "size": 456417938,
+          "uploadedAt": "2026-12-02T11:08:27Z",
+          "version": 0
         },
         "routing": {
-          "name": "routing-romania.tar",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-romania.tar",
-          "size": 403384320,
+          "name": "routing-romania.tar",
           "sha256": "sha256:a6cc38c871cc09e603fdf2e602fd3320998531f133cce63bb2068c1a846830b5",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:07:32Z"
-        },
-        "addressSearch": {
-          "name": "address_search_offline-romania.sqlite",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-romania.sqlite",
-          "size": 208965632,
-          "sha256": "sha256:a02345c642c80032a410a2db863cac75de2a94f2fa1053733ac0976bc7354697",
-          "version": 0,
-          "uploadedAt": "2026-12-02T21:50:19Z"
+          "size": 403384320,
+          "uploadedAt": "2026-12-02T11:07:32Z",
+          "version": 0
         }
-      }
+      },
+      "regionId": "romania",
+      "releaseTag": "open-source-maps-test",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
+      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
+      "updatedAt": "2026-12-02T11:07:32Z"
     },
     "singapore": {
-      "regionId": "singapore",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:07:49Z",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
       "assets": {
+        "addressSearch": {
+          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-singapore.sqlite",
+          "name": "address_search_offline-singapore.sqlite",
+          "sha256": "sha256:97daff8d3af5fe8c72b3737f0d1cfe70c7212e3412c6a979a37b14b077eb0a2f",
+          "size": 19652608,
+          "uploadedAt": "2026-12-02T21:50:34Z",
+          "version": 0
+        },
         "map": {
-          "name": "maps-singapore.pmtiles",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-singapore.pmtiles",
-          "size": 21352719,
+          "name": "maps-singapore.pmtiles",
           "sha256": "sha256:5ef8b9cc662442307daf073bcd069f9bcd5388e737257116cd77586a010bc623",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:08:59Z"
+          "size": 21352719,
+          "uploadedAt": "2026-12-02T11:08:59Z",
+          "version": 0
         },
         "routing": {
-          "name": "routing-singapore.tar",
           "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-singapore.tar",
-          "size": 84224000,
+          "name": "routing-singapore.tar",
           "sha256": "sha256:d27b14656106b3ccedaaa7435092ecab7814847246ec9695d84c94ca7eb6fae0",
-          "version": 0,
-          "uploadedAt": "2026-12-02T11:07:49Z"
-        },
-        "addressSearch": {
-          "name": "address_search_offline-singapore.sqlite",
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-singapore.sqlite",
-          "size": 19652608,
-          "sha256": "sha256:97daff8d3af5fe8c72b3737f0d1cfe70c7212e3412c6a979a37b14b077eb0a2f",
-          "version": 0,
-          "uploadedAt": "2026-12-02T21:50:34Z"
+          "size": 84224000,
+          "uploadedAt": "2026-12-02T11:07:49Z",
+          "version": 0
         }
-      }
+      },
+      "regionId": "singapore",
+      "releaseTag": "open-source-maps-test",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
+      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
+      "updatedAt": "2026-12-02T11:07:49Z"
     }
   },
+  "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "name": "styles-osm-bright.zip",
-      "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/styles-osm-bright.zip",
-      "size": 48108954,
-      "sha256": "sha256:37eddccf66be55042f60f871aa904048562f016b726b4e2196e5042bd2f2b755",
-      "version": 0,
-      "uploadedAt": "2026-11-27T22:41:44Z"
+      "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/styles-osm-bright-09.12.2026-22-43.zip",
+      "name": "styles-osm-bright-09.12.2026-22-43.zip",
+      "sha256": "sha256:69ff30ed4fcf0c6029a54578e82ee933ba3b28a7077ad444aa7ce74282794777",
+      "size": 48105329,
+      "uploadedAt": "2026-12-09T23:08:08Z",
+      "version": 1796856180000
     }
-  }
+  },
+  "updatedAt": "2026-12-09T23:08:21Z"
 }
