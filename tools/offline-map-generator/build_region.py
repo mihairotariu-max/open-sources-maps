@@ -18,9 +18,9 @@ from urllib.parse import urlparse
 
 
 VALHALLA_IMAGE = "ghcr.io/valhalla/valhalla:3.9.1"
-PLANETILER_URL = (
+PLANETILER_JAR_URL = (
     "https://github.com/onthegomap/planetiler/releases/download/"
-    "v0.10.2/planetiler_linux_amd64.tar.gz"
+    "v0.10.2/planetiler.jar"
 )
 SCRIPT_DIR = Path(__file__).resolve().parent
 DOWNLOAD_CHUNK_SIZE = 4 * 1024 * 1024
@@ -102,24 +102,11 @@ def download(url: str, destination: Path) -> None:
 
 
 def ensure_planetiler(work_root: Path) -> Path:
-    cached = work_root / "planetiler" / "planetiler"
+    cached = work_root / "planetiler" / "planetiler.jar"
     if cached.is_file():
-        print(f"Using cached Planetiler executable: {cached}", flush=True)
+        print(f"Using cached Planetiler JAR: {cached}", flush=True)
         return cached
-    archive = work_root / "planetiler" / "planetiler.tar.gz"
-    download(PLANETILER_URL, archive)
-    extract_dir = archive.parent
-    run_step("Extract Planetiler Linux executable", [
-        "tar", "-xzf", str(archive), "-C", str(extract_dir),
-    ])
-    candidates = list(extract_dir.rglob("planetiler"))
-    if not candidates:
-        raise RuntimeError("The Planetiler archive did not contain the Linux executable.")
-    executable = candidates[0]
-    executable.chmod(executable.stat().st_mode | 0o111)
-    if executable != cached:
-        shutil.copy2(executable, cached)
-        cached.chmod(cached.stat().st_mode | 0o111)
+    download(PLANETILER_JAR_URL, cached)
     return cached
 
 
@@ -186,7 +173,7 @@ def main() -> None:
     planetiler = ensure_planetiler(work_root)
     map_asset = output_dir / f"maps-{region}-{timestamp}.pmtiles"
     run_step("Generate visual map tiles with Planetiler", [
-        str(planetiler), f"--osm-path={pbf}", f"--output={map_asset}",
+        "java", "-jar", str(planetiler), f"--osm-path={pbf}", f"--output={map_asset}",
         "--download", "--mmap-temp=false",
     ])
     log_asset(map_asset)
