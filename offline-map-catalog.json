@@ -36,35 +36,35 @@
     "paraguay": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-paraguay.sqlite",
-          "name": "address_search_offline-paraguay.sqlite",
-          "sha256": "sha256:6a12ac1095be2bd771b65dbb0b7f4d472a351744ad13acb026b5f6984965cf13",
-          "size": 14131200,
-          "uploadedAt": "2026-12-02T21:50:39Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/address_search_offline-paraguay-09.12.2026-23-42.sqlite",
+          "name": "address_search_offline-paraguay-09.12.2026-23-42.sqlite",
+          "sha256": "sha256:07b254d8c63501664fe03bada2a47f7fc2046e58044d13d45d4a6b564239076a",
+          "size": 14123008,
+          "uploadedAt": "2026-12-09T23:56:29Z",
+          "version": 1796859720000
         },
         "map": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-paraguay.pmtiles",
-          "name": "maps-paraguay.pmtiles",
-          "sha256": "sha256:d3960d75d1c5874b848c026fae61038a3c033f3dfb9b507d38fd937cd285a31c",
-          "size": 117335804,
-          "uploadedAt": "2026-12-02T11:08:15Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/maps-paraguay-09.12.2026-23-42.pmtiles",
+          "name": "maps-paraguay-09.12.2026-23-42.pmtiles",
+          "sha256": "sha256:32d24a5878ebdb79bdf4235dc9eb6689d1dc1e33ffd7a48f24431feaa426dbe5",
+          "size": 117357893,
+          "uploadedAt": "2026-12-09T23:56:32Z",
+          "version": 1796859720000
         },
         "routing": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-paraguay.tar",
-          "name": "routing-paraguay.tar",
-          "sha256": "sha256:64b0c6503985b46e311b14ea8bea180a511e3f6797342a78f0bd78f7cd8438ae",
-          "size": 124764160,
-          "uploadedAt": "2026-12-02T11:09:22Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/routing-paraguay-09.12.2026-23-42.tar",
+          "name": "routing-paraguay-09.12.2026-23-42.tar",
+          "sha256": "sha256:53285d4436acc002633dfe2dffe529cce8b9be6df3d4f2561636b85c154bc8aa",
+          "size": 124794880,
+          "uploadedAt": "2026-12-09T23:56:32Z",
+          "version": 1796859720000
         }
       },
       "regionId": "paraguay",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
+      "releaseTag": "offline-maps-paraguay-09.12.2026-23-42",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-paraguay-09.12.2026-23-42",
       "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:09:22Z"
+      "updatedAt": "2026-12-09T23:56:32Z"
     },
     "romania": {
       "assets": {
@@ -136,13 +136,13 @@
   "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/styles-osm-bright-09.12.2026-22-43.zip",
-      "name": "styles-osm-bright-09.12.2026-22-43.zip",
-      "sha256": "sha256:69ff30ed4fcf0c6029a54578e82ee933ba3b28a7077ad444aa7ce74282794777",
+      "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/styles-osm-bright-09.12.2026-23-42.zip",
+      "name": "styles-osm-bright-09.12.2026-23-42.zip",
+      "sha256": "sha256:06cece89ecd8af4abfbe48987ea560ffd0634195dbf2388ba13cc5d588fdfcc0",
       "size": 48105329,
-      "uploadedAt": "2026-12-09T23:08:08Z",
-      "version": 1796856180000
+      "uploadedAt": "2026-12-09T23:56:32Z",
+      "version": 1796859720000
     }
   },
-  "updatedAt": "2026-12-09T23:08:21Z"
+  "updatedAt": "2026-12-09T23:56:32Z"
 }
