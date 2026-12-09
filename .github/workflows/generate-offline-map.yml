@@ -30,6 +30,12 @@ jobs:
       - name: Check out release repository
         uses: actions/checkout@v4
 
+      - name: Set up Java for Planetiler
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
