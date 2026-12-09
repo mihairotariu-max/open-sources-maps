@@ -1,0 +1,176 @@
+name: Generate offline map region
+
+on:
+  workflow_dispatch:
+    inputs:
+      region_id:
+        description: Geofabrik region ID
+        required: true
+        type: string
+      pbf_url:
+        description: Geofabrik PBF download URL
+        required: true
+        type: string
+      source_updated_at:
+        description: Timestamp reported by the upstream source
+        required: true
+        type: string
+
+concurrency:
+  group: offline-map-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install address-index dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install -r tools/offline-map-generator/requirements.txt
+
+      - name: Build and validate regional packages
+        id: build
+        shell: bash
+        env:
+          REGION_ID: ${{ inputs.region_id }}
+          PBF_URL: ${{ inputs.pbf_url }}
+          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
+        run: |
+          set -euo pipefail
+          python tools/offline-map-generator/build_region.py \
+            --region-id "$REGION_ID" \
+            --pbf-url "$PBF_URL" \
+            --source-updated-at "$SOURCE_UPDATED_AT" \
+            --output-root "$RUNNER_TEMP/map-output" \
+            --work-root "$RUNNER_TEMP/map-work"
+
+      - name: Upload generated map files to Cloudflare R2
+        shell: bash
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://d83621e95c7809c3aa1a1b0ede1cc353.r2.cloudflarestorage.com
+          R2_BUCKET: postie-offline-maps
+          ASSET_DIR: ${{ steps.build.outputs.asset_dir }}
+          REGION_ID: ${{ inputs.region_id }}
+          BUILD_TIMESTAMP: ${{ steps.build.outputs.timestamp }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" ]]; then
+            echo "R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must be configured as GitHub Actions secrets." >&2
+            exit 1
+          fi
+          mapfile -t ASSETS < <(find "$ASSET_DIR" -maxdepth 1 -type f -print | sort)
+          if [[ "${#ASSETS[@]}" -ne 4 ]]; then
+            echo "Expected map, routing, address-search, and style assets; found ${#ASSETS[@]}." >&2
+            exit 1
+          fi
+          for asset in "${ASSETS[@]}"; do
+            object_key="releases/$REGION_ID/$BUILD_TIMESTAMP/$(basename "$asset")"
+            echo "Uploading $(basename "$asset") to R2 at $object_key."
+            aws s3 cp "$asset" "s3://$R2_BUCKET/$object_key" \
+              --endpoint-url "$R2_ENDPOINT" \
+              --region auto \
+              --cache-control "public,max-age=31536000,immutable" \
+              --only-show-errors
+          done
+          python tools/offline-map-generator/prune_r2_versions.py \
+            --bucket "$R2_BUCKET" \
+            --region-id "$REGION_ID" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --keep-versions 2
+          echo "New package files are stored in R2; the two newest regional versions are retained."
+
+      - name: Publish regional assets to GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REGION_ID: ${{ inputs.region_id }}
+          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
+          ASSET_DIR: ${{ steps.build.outputs.asset_dir }}
+          RELEASE_TAG: ${{ steps.build.outputs.tag }}
+          BUILD_TIMESTAMP: ${{ steps.build.outputs.timestamp }}
+        run: |
+          set -euo pipefail
+          mapfile -t ASSETS < <(find "$ASSET_DIR" -maxdepth 1 -type f -print | sort)
+          if [[ "${#ASSETS[@]}" -ne 4 ]]; then
+            echo "Expected map, routing, address-search, and style assets; found ${#ASSETS[@]}." >&2
+            exit 1
+          fi
+          for asset in "${ASSETS[@]}"; do
+            size=$(stat -c '%s' "$asset")
+            readable_size=$(numfmt --to=iec-i --suffix=B "$size")
+            echo "Release asset: $(basename "$asset") ($readable_size; $size bytes)"
+            if (( size >= 2000000000 )); then
+              echo "Release asset exceeds GitHub's 2 GB per-asset limit: $asset" >&2
+              exit 1
+            fi
+          done
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+              --title "Offline maps $REGION_ID $BUILD_TIMESTAMP" \
+              --notes "Generated from Geofabrik source updated at $SOURCE_UPDATED_AT. Package downloads are served from Cloudflare R2."
+          fi
+          echo "Published GitHub release $RELEASE_TAG with R2 copies."
+
+      - name: Publish latest maps catalog to GitHub and R2
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: https://d83621e95c7809c3aa1a1b0ede1cc353.r2.cloudflarestorage.com
+          R2_BUCKET: postie-offline-maps
+          REGION_ID: ${{ inputs.region_id }}
+          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
+          RELEASE_TAG: ${{ steps.build.outputs.tag }}
+          R2_PUBLIC_BASE_URL: https://maps.autodescoperire.ro
+          R2_CATALOG_PATH: ${{ runner.temp }}/r2-offline-map-catalog.json
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+            > "$RUNNER_TEMP/offline-map-release.json"
+          python tools/offline-map-generator/update_catalog.py \
+            --catalog offline-map-catalog.json \
+            --release-json "$RUNNER_TEMP/offline-map-release.json" \
+            --region-id "$REGION_ID" \
+            --source-updated-at "$SOURCE_UPDATED_AT" \
+            --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
+            --r2-catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --r2-catalog-output "$R2_CATALOG_PATH"
+          if [[ -z "$AWS_ACCESS_KEY_ID" || -z "$AWS_SECRET_ACCESS_KEY" ]]; then
+            echo "R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must be configured as GitHub Actions secrets." >&2
+            exit 1
+          fi
+          gh release upload "$RELEASE_TAG" "$R2_CATALOG_PATH" --clobber
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offline-map-catalog.json
+          if git diff --cached --quiet; then
+            echo "The offline-map catalog already contains these versions."
+          else
+            git commit -m "Update offline map catalog for $REGION_ID"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
+          aws s3 cp "$R2_CATALOG_PATH" "s3://$R2_BUCKET/offline-map-catalog.json" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --region auto \
+            --cache-control "public,max-age=60,must-revalidate" \
+            --only-show-errors
+          echo "Published the GitHub catalog to the repository branch and the R2-only catalog to GitHub Releases and R2."
