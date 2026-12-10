@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
@@ -23,6 +24,7 @@ PLANETILER_JAR_URL = (
     "v0.10.2/planetiler.jar"
 )
 SCRIPT_DIR = Path(__file__).resolve().parent
+REGION_RULES_PATH = Path.cwd() / "offline-map-region-rules.json"
 DOWNLOAD_CHUNK_SIZE = 4 * 1024 * 1024
 DOWNLOAD_LOG_INTERVAL = 256 * 1024 * 1024
 
@@ -110,6 +112,53 @@ def ensure_planetiler(work_root: Path) -> Path:
     return cached
 
 
+def get_region_clip_rule(region_id: str) -> dict | None:
+    if not REGION_RULES_PATH.is_file():
+        print(f"No region rules file found at {REGION_RULES_PATH}; using the full source PBF.", flush=True)
+        return None
+    rules = json.loads(REGION_RULES_PATH.read_text(encoding="utf-8"))
+    if rules.get("schemaVersion") != 1 or not isinstance(rules.get("sources"), list):
+        raise RuntimeError("The offline-map-region-rules.json file has an unsupported format.")
+    for source in rules["sources"]:
+        for region in source.get("keepRegions", []):
+            if str(region.get("regionId", "")).strip().lower() == region_id:
+                result = dict(region)
+                result["sourceName"] = source.get("name") or source.get("id") or "configured source"
+                return result
+    print(f"No clipping rule configured for {region_id}; using the full source PBF.", flush=True)
+    return None
+
+
+def extract_configured_region(pbf: Path, region: str, work_root: Path,
+                              rule: dict | None) -> Path:
+    if not rule:
+        return pbf
+    relation_id = rule.get("boundaryRelationId")
+    boundary_url = rule.get("boundaryUrl")
+    if not boundary_url and relation_id:
+        boundary_url = f"https://polygons.openstreetmap.fr/get_poly.py?id={int(relation_id)}"
+    if not boundary_url:
+        print(f"Rule for {region} has no boundary; retaining the full source PBF.", flush=True)
+        return pbf
+
+    boundary_file = work_root / "boundaries" / f"{region}.poly"
+    print(f"Applying configured region rule: {rule.get('name') or region} from {rule['sourceName']}.", flush=True)
+    download(boundary_url, boundary_file)
+    boundary_text = boundary_file.read_text(encoding="utf-8", errors="replace").strip()
+    if not boundary_text or not boundary_text.endswith("END"):
+        raise RuntimeError(f"The boundary download for {region} is not a valid .poly file.")
+
+    clipped_pbf = pbf.with_name(f"{region}.clipped.osm.pbf")
+    run_step(f"Extract {rule.get('name') or region} from the source PBF", [
+        "osmium", "extract", "--polygon", str(boundary_file),
+        "--strategy=complete_ways", "--output", str(clipped_pbf), str(pbf),
+    ])
+    if not clipped_pbf.is_file() or clipped_pbf.stat().st_size == 0:
+        raise RuntimeError(f"Osmium did not produce a non-empty PBF for {region}.")
+    print(f"Region extraction complete: {format_bytes(clipped_pbf.stat().st_size)} retained for {region}.", flush=True)
+    return clipped_pbf
+
+
 def build_routing_graph(pbf: Path, region: str, timestamp: str, work_root: Path,
                         output_dir: Path) -> Path:
     region_work = (work_root / "valhalla" / f"{region}-{timestamp}").resolve()
@@ -149,8 +198,8 @@ def main() -> None:
     if not re.fullmatch(r"[a-z0-9._-]+", region):
         raise ValueError("The region ID contains unsupported characters.")
     parsed_url = urlparse(args.pbf_url)
-    if parsed_url.scheme != "https" or parsed_url.hostname != "download.geofabrik.de":
-        raise ValueError("The PBF URL must be an HTTPS download.geofabrik.de URL.")
+    if parsed_url.scheme != "https":
+        raise ValueError("The source PBF URL must use HTTPS.")
     if not parsed_url.path.lower().endswith((".pbf", ".osm.pbf")):
         raise ValueError("The source URL must point to a PBF file.")
 
@@ -168,6 +217,8 @@ def main() -> None:
     print(f"Working directory: {work_root}", flush=True)
     print(f"Downloading source PBF for {region}.", flush=True)
     download(args.pbf_url, pbf)
+    clip_rule = get_region_clip_rule(region)
+    pbf = extract_configured_region(pbf, region, work_root, clip_rule)
 
     print("Preparing Planetiler executable.", flush=True)
     planetiler = ensure_planetiler(work_root)
