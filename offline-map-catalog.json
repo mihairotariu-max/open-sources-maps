@@ -3,35 +3,35 @@
     "greece": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/address_search_offline-greece-09.12.2026-22-43.sqlite",
-          "name": "address_search_offline-greece-09.12.2026-22-43.sqlite",
-          "sha256": "sha256:4a46829ea7f03171d21bd6b901dc96e1ec489be684b7c0e89a30b5b0167b412a",
-          "size": 45613056,
-          "uploadedAt": "2026-12-09T23:08:08Z",
-          "version": 1796856180000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/address_search_offline-greece-10.12.2026-00-39.sqlite",
+          "name": "address_search_offline-greece-10.12.2026-00-39.sqlite",
+          "sha256": "sha256:7c6ccd8be0b32434b9802ee178634350a9b90c29f064e1f96624a5164bef6f8e",
+          "size": 45572096,
+          "uploadedAt": "2026-12-10T00:58:30Z",
+          "version": 1796863140000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/maps-greece-09.12.2026-22-43.pmtiles",
-          "name": "maps-greece-09.12.2026-22-43.pmtiles",
-          "sha256": "sha256:86e904246e8ee4c19a846090b301ca15e0c0b7d5267d00b71c89ea8b1e66c7ef",
-          "size": 335928905,
-          "uploadedAt": "2026-12-09T23:08:18Z",
-          "version": 1796856180000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/maps-greece-10.12.2026-00-39.pmtiles",
+          "name": "maps-greece-10.12.2026-00-39.pmtiles",
+          "sha256": "sha256:0c513b2c89ab31a786e900874504450718eb05b6b15d83d24734f98f576502ed",
+          "size": 335934622,
+          "uploadedAt": "2026-12-10T00:58:42Z",
+          "version": 1796863140000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/09.12.2026-22-43/routing-greece-09.12.2026-22-43.tar",
-          "name": "routing-greece-09.12.2026-22-43.tar",
-          "sha256": "sha256:9eedc753a0cb29e65dc9deb49654e4f85e8e42e19a5ab72e71ef6fb1b13661fd",
-          "size": 564531200,
-          "uploadedAt": "2026-12-09T23:08:21Z",
-          "version": 1796856180000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/routing-greece-10.12.2026-00-39.tar",
+          "name": "routing-greece-10.12.2026-00-39.tar",
+          "sha256": "sha256:c7dee0af50e18430c27c7e13b51c41be25a235b1a93d112536c39f1019b1f8c2",
+          "size": 564541440,
+          "uploadedAt": "2026-12-10T00:58:49Z",
+          "version": 1796863140000
         }
       },
       "regionId": "greece",
-      "releaseTag": "offline-maps-greece-09.12.2026-22-43",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-09.12.2026-22-43",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-09T23:08:21Z"
+      "releaseTag": "offline-maps-greece-10.12.2026-00-39",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-10.12.2026-00-39",
+      "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
+      "updatedAt": "2026-12-10T00:58:49Z"
     },
     "paraguay": {
       "assets": {
@@ -136,13 +136,13 @@
   "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/styles-osm-bright-10.12.2026-00-25.zip",
-      "name": "styles-osm-bright-10.12.2026-00-25.zip",
-      "sha256": "sha256:de566a4b344ae453bc1bb90503c7bdf20d00df432efa4f611cb7d529d13f8d1f",
+      "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/styles-osm-bright-10.12.2026-00-39.zip",
+      "name": "styles-osm-bright-10.12.2026-00-39.zip",
+      "sha256": "sha256:a6663155644641a6ddde9d04841455d8103da2efcf1f71f6a2941516cf620e4d",
       "size": 48105329,
-      "uploadedAt": "2026-12-10T00:38:10Z",
-      "version": 1796862300000
+      "uploadedAt": "2026-12-10T00:58:31Z",
+      "version": 1796863140000
     }
   },
-  "updatedAt": "2026-12-10T00:38:13Z"
+  "updatedAt": "2026-12-10T00:58:49Z"
 }
