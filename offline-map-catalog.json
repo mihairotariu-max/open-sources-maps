@@ -69,80 +69,80 @@
     "romania": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-romania.sqlite",
-          "name": "address_search_offline-romania.sqlite",
-          "sha256": "sha256:a02345c642c80032a410a2db863cac75de2a94f2fa1053733ac0976bc7354697",
-          "size": 208965632,
-          "uploadedAt": "2026-12-02T21:50:19Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/address_search_offline-romania-10.12.2026-00-05.sqlite",
+          "name": "address_search_offline-romania-10.12.2026-00-05.sqlite",
+          "sha256": "sha256:1f73cde27360e6878105ceb0e84cecb6fcdcd375c9c32440d7dcdc21bfa7f52f",
+          "size": 209059840,
+          "uploadedAt": "2026-12-10T00:21:27Z",
+          "version": 1796861100000
         },
         "map": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-romania.pmtiles",
-          "name": "maps-romania.pmtiles",
-          "sha256": "sha256:02654647801d3100294f8224cf8c1752d9052372b8f6d3afb20ae1950dfd35b3",
-          "size": 456417938,
-          "uploadedAt": "2026-12-02T11:08:27Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/maps-romania-10.12.2026-00-05.pmtiles",
+          "name": "maps-romania-10.12.2026-00-05.pmtiles",
+          "sha256": "sha256:c0eeeb79a389ae3940b73a4dca8d98563eabccb7a9feac6293d1fdd4ce407919",
+          "size": 456747294,
+          "uploadedAt": "2026-12-10T00:21:34Z",
+          "version": 1796861100000
         },
         "routing": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-romania.tar",
-          "name": "routing-romania.tar",
-          "sha256": "sha256:a6cc38c871cc09e603fdf2e602fd3320998531f133cce63bb2068c1a846830b5",
-          "size": 403384320,
-          "uploadedAt": "2026-12-02T11:07:32Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/routing-romania-10.12.2026-00-05.tar",
+          "name": "routing-romania-10.12.2026-00-05.tar",
+          "sha256": "sha256:b2ed3a3faaa3cd00ba9cb5c181f72fab16565769190f2856ea390b7d2048c9d6",
+          "size": 403671040,
+          "uploadedAt": "2026-12-10T00:21:31Z",
+          "version": 1796861100000
         }
       },
       "regionId": "romania",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
+      "releaseTag": "offline-maps-romania-10.12.2026-00-05",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-romania-10.12.2026-00-05",
       "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:07:32Z"
+      "updatedAt": "2026-12-10T00:21:34Z"
     },
     "singapore": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/address_search_offline-singapore.sqlite",
-          "name": "address_search_offline-singapore.sqlite",
-          "sha256": "sha256:97daff8d3af5fe8c72b3737f0d1cfe70c7212e3412c6a979a37b14b077eb0a2f",
-          "size": 19652608,
-          "uploadedAt": "2026-12-02T21:50:34Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/address_search_offline-singapore-10.12.2026-00-05.sqlite",
+          "name": "address_search_offline-singapore-10.12.2026-00-05.sqlite",
+          "sha256": "sha256:9ae772a897f8250eb7f21136d8baf0925bfe5adabaefbf19d0b10d39378de3c1",
+          "size": 16670720,
+          "uploadedAt": "2026-12-10T00:12:26Z",
+          "version": 1796861100000
         },
         "map": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/maps-singapore.pmtiles",
-          "name": "maps-singapore.pmtiles",
-          "sha256": "sha256:5ef8b9cc662442307daf073bcd069f9bcd5388e737257116cd77586a010bc623",
-          "size": 21352719,
-          "uploadedAt": "2026-12-02T11:08:59Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/maps-singapore-10.12.2026-00-05.pmtiles",
+          "name": "maps-singapore-10.12.2026-00-05.pmtiles",
+          "sha256": "sha256:a7f61e600b7cfdc50da0cae9ede4f77a65c85d6076cc38150060f6ede486da98",
+          "size": 26497053,
+          "uploadedAt": "2026-12-10T00:12:26Z",
+          "version": 1796861100000
         },
         "routing": {
-          "downloadUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/download/open-source-maps-test/routing-singapore.tar",
-          "name": "routing-singapore.tar",
-          "sha256": "sha256:d27b14656106b3ccedaaa7435092ecab7814847246ec9695d84c94ca7eb6fae0",
-          "size": 84224000,
-          "uploadedAt": "2026-12-02T11:07:49Z",
-          "version": 0
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/routing-singapore-10.12.2026-00-05.tar",
+          "name": "routing-singapore-10.12.2026-00-05.tar",
+          "sha256": "sha256:692849ca49718075a7979fb60fb234cba181dbff9c71b9edbc99bf861a5f6a34",
+          "size": 70881280,
+          "uploadedAt": "2026-12-10T00:12:26Z",
+          "version": 1796861100000
         }
       },
       "regionId": "singapore",
-      "releaseTag": "open-source-maps-test",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/open-source-maps-test",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-02T11:07:49Z"
+      "releaseTag": "offline-maps-singapore-10.12.2026-00-05",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-singapore-10.12.2026-00-05",
+      "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
+      "updatedAt": "2026-12-10T00:12:26Z"
     }
   },
   "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/styles-osm-bright-09.12.2026-23-42.zip",
-      "name": "styles-osm-bright-09.12.2026-23-42.zip",
-      "sha256": "sha256:06cece89ecd8af4abfbe48987ea560ffd0634195dbf2388ba13cc5d588fdfcc0",
+      "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/styles-osm-bright-10.12.2026-00-05.zip",
+      "name": "styles-osm-bright-10.12.2026-00-05.zip",
+      "sha256": "sha256:399466e68de9941e610fecea4ca933a5c9566a21b30667b4dafd3ce7b0a0e5c3",
       "size": 48105329,
-      "uploadedAt": "2026-12-09T23:56:32Z",
-      "version": 1796859720000
+      "uploadedAt": "2026-12-10T00:12:26Z",
+      "version": 1796861100000
     }
   },
-  "updatedAt": "2026-12-09T23:56:32Z"
+  "updatedAt": "2026-12-10T00:12:26Z"
 }
