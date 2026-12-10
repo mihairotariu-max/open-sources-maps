@@ -36,35 +36,35 @@
     "paraguay": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/address_search_offline-paraguay-09.12.2026-23-42.sqlite",
-          "name": "address_search_offline-paraguay-09.12.2026-23-42.sqlite",
-          "sha256": "sha256:07b254d8c63501664fe03bada2a47f7fc2046e58044d13d45d4a6b564239076a",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/address_search_offline-paraguay-10.12.2026-00-25.sqlite",
+          "name": "address_search_offline-paraguay-10.12.2026-00-25.sqlite",
+          "sha256": "sha256:343dbc1c6e3f860645b420fa84946475559e1d70be783d96b9a031ee8b49c1d9",
           "size": 14123008,
-          "uploadedAt": "2026-12-09T23:56:29Z",
-          "version": 1796859720000
+          "uploadedAt": "2026-12-10T00:38:08Z",
+          "version": 1796862300000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/maps-paraguay-09.12.2026-23-42.pmtiles",
-          "name": "maps-paraguay-09.12.2026-23-42.pmtiles",
-          "sha256": "sha256:32d24a5878ebdb79bdf4235dc9eb6689d1dc1e33ffd7a48f24431feaa426dbe5",
-          "size": 117357893,
-          "uploadedAt": "2026-12-09T23:56:32Z",
-          "version": 1796859720000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/maps-paraguay-10.12.2026-00-25.pmtiles",
+          "name": "maps-paraguay-10.12.2026-00-25.pmtiles",
+          "sha256": "sha256:351b0496ddc19892b38ce6832816e9b62a83ffd9df3dd6a69d6d7eb473ba1481",
+          "size": 117359608,
+          "uploadedAt": "2026-12-10T00:38:13Z",
+          "version": 1796862300000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/09.12.2026-23-42/routing-paraguay-09.12.2026-23-42.tar",
-          "name": "routing-paraguay-09.12.2026-23-42.tar",
-          "sha256": "sha256:53285d4436acc002633dfe2dffe529cce8b9be6df3d4f2561636b85c154bc8aa",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/routing-paraguay-10.12.2026-00-25.tar",
+          "name": "routing-paraguay-10.12.2026-00-25.tar",
+          "sha256": "sha256:b9fc1291cf269b024daa421c1658e1365d961a2f16ecd77a5d2b381bb1c625d7",
           "size": 124794880,
-          "uploadedAt": "2026-12-09T23:56:32Z",
-          "version": 1796859720000
+          "uploadedAt": "2026-12-10T00:38:12Z",
+          "version": 1796862300000
         }
       },
       "regionId": "paraguay",
-      "releaseTag": "offline-maps-paraguay-09.12.2026-23-42",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-paraguay-09.12.2026-23-42",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-09T23:56:32Z"
+      "releaseTag": "offline-maps-paraguay-10.12.2026-00-25",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-paraguay-10.12.2026-00-25",
+      "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
+      "updatedAt": "2026-12-10T00:38:13Z"
     },
     "romania": {
       "assets": {
@@ -136,13 +136,13 @@
   "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/styles-osm-bright-10.12.2026-00-05.zip",
-      "name": "styles-osm-bright-10.12.2026-00-05.zip",
-      "sha256": "sha256:399466e68de9941e610fecea4ca933a5c9566a21b30667b4dafd3ce7b0a0e5c3",
+      "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/styles-osm-bright-10.12.2026-00-25.zip",
+      "name": "styles-osm-bright-10.12.2026-00-25.zip",
+      "sha256": "sha256:de566a4b344ae453bc1bb90503c7bdf20d00df432efa4f611cb7d529d13f8d1f",
       "size": 48105329,
-      "uploadedAt": "2026-12-10T00:12:26Z",
-      "version": 1796861100000
+      "uploadedAt": "2026-12-10T00:38:10Z",
+      "version": 1796862300000
     }
   },
-  "updatedAt": "2026-12-10T00:12:26Z"
+  "updatedAt": "2026-12-10T00:38:13Z"
 }
