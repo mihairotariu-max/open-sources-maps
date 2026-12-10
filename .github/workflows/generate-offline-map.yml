@@ -89,8 +89,8 @@ jobs:
             exit 1
           fi
           mapfile -t ASSETS < <(find "$ASSET_DIR" -maxdepth 1 -type f -print | sort)
-          if [[ "${#ASSETS[@]}" -ne 4 ]]; then
-            echo "Expected map, routing, address-search, and style assets; found ${#ASSETS[@]}." >&2
+          if [[ "${#ASSETS[@]}" -ne 3 ]]; then
+            echo "Expected map, routing, and address-search assets; found ${#ASSETS[@]}." >&2
             exit 1
           fi
           for asset in "${ASSETS[@]}"; do
@@ -121,8 +121,8 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t ASSETS < <(find "$ASSET_DIR" -maxdepth 1 -type f -print | sort)
-          if [[ "${#ASSETS[@]}" -ne 4 ]]; then
-            echo "Expected map, routing, address-search, and style assets; found ${#ASSETS[@]}." >&2
+          if [[ "${#ASSETS[@]}" -ne 3 ]]; then
+            echo "Expected map, routing, and address-search assets; found ${#ASSETS[@]}." >&2
             exit 1
           fi
           for asset in "${ASSETS[@]}"; do
@@ -199,9 +199,19 @@ jobs:
           output_path.write_text(json.dumps(batch), encoding="utf-8")
           print(f"Prepared catalog updates for {len(batch)} region(s).")
           PY
+          python tools/offline-map-generator/prepare_shared_styles.py \
+            --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --styles-config offline-map-styles.json \
+            --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
+            --bucket "$R2_BUCKET" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --build-script tools/offline-map-generator/build_style_bundle.py \
+            --work-dir "$RUNNER_TEMP/shared-style" \
+            --output "$RUNNER_TEMP/shared-style-assets.json"
           python tools/offline-map-generator/update_catalog.py \
             --catalog offline-map-catalog.json \
             --batch-json "$RUNNER_TEMP/offline-map-release-batch.json" \
+            --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
             --r2-catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --r2-catalog-output "$R2_CATALOG_PATH"
@@ -235,4 +245,14 @@ jobs:
             --region auto \
             --cache-control "public,max-age=60,must-revalidate" \
             --only-show-errors
+          python tools/offline-map-generator/prepare_shared_styles.py \
+            --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?cleanup=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --styles-config offline-map-styles.json \
+            --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
+            --bucket "$R2_BUCKET" \
+            --endpoint-url "$R2_ENDPOINT" \
+            --build-script tools/offline-map-generator/build_style_bundle.py \
+            --work-dir "$RUNNER_TEMP/shared-style" \
+            --output "$RUNNER_TEMP/shared-style-assets.json" \
+            --prune-duplicates
           echo "Published the updated catalogs to the GitHub branch, releases, and R2."
