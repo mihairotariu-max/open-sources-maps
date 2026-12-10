@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "styles": [
+    {
+      "id": "osm-bright",
+      "displayName": "OSM Bright",
+      "styleSource": {
+        "repository": "openmaptiles/osm-bright-gl-style",
+        "branch": "gh-pages",
+        "styleFile": "style-local.json"
+      },
+      "fontsSource": {
+        "repository": "openmaptiles/fonts",
+        "branch": "gh-pages",
+        "directoryPrefixToStrip": "Klokantech ",
+        "requiredStacks": [
+          "Noto Sans Bold",
+          "Noto Sans Italic",
+          "Noto Sans Regular"
+        ],
+        "fallbacks": [
+          {
+            "source": "Noto Sans Regular",
+            "target": "Noto Sans Italic"
+          }
+        ]
+      }
+    }
+  ]
+}
