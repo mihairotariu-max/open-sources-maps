@@ -193,6 +193,7 @@ jobs:
               release = max(matching, key=lambda item: item.get("created_at") or "")
               batch.append({
                   "region_id": region_id,
+              "region_name": region.get("regionName") or region_id,
                   "source_updated_at": region["source_updated_at"],
                   "release": release,
               })
@@ -210,6 +211,7 @@ jobs:
             --output "$RUNNER_TEMP/shared-style-assets.json"
           python tools/offline-map-generator/update_catalog.py \
             --catalog offline-map-catalog.json \
+            --regions-config offline-map-region-rules.json \
             --batch-json "$RUNNER_TEMP/offline-map-release-batch.json" \
             --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
