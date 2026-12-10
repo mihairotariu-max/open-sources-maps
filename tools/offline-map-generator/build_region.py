@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four offline-map release assets for one Geofabrik region."""
+"""Build the three regional offline-map assets for one Geofabrik region."""
 
 from __future__ import annotations
 
@@ -237,14 +237,7 @@ def main() -> None:
         "--input", str(pbf), "--output", str(address_asset),
     ])
     log_asset(address_asset)
-    style_asset = output_dir / f"styles-osm-bright-{timestamp}.zip"
-    run_step("Build offline map style bundle", [
-        sys.executable, str(SCRIPT_DIR / "build_style_bundle.py"),
-        "--output", str(style_asset),
-    ])
-    log_asset(style_asset)
-
-    assets = [map_asset, routing_asset, address_asset, style_asset]
+    assets = [map_asset, routing_asset, address_asset]
     print("Validating generated release assets.", flush=True)
     missing = [str(asset) for asset in assets if not asset.is_file() or asset.stat().st_size == 0]
     if missing:
