@@ -24,6 +24,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--region-id")
     parser.add_argument("--source-updated-at")
     parser.add_argument("--batch-json", type=Path, help="JSON array containing region/source/release objects")
+    parser.add_argument("--shared-style-json", type=Path,
+                        help="JSON object containing the shared styles and their R2 URLs")
+    parser.add_argument("--styles-only", action="store_true",
+                        help="Publish shared style changes without requiring a map release")
     parser.add_argument("--r2-public-base-url", required=True)
     parser.add_argument("--r2-catalog-url", required=True)
     parser.add_argument("--r2-catalog-output", type=Path, required=True)
@@ -90,10 +94,23 @@ def retain_r2_assets(catalog: dict, base_url: str) -> None:
         }
         if not region["assets"].get("map") or not region["assets"].get("routing"):
             del catalog["regions"][region_id]
-    catalog["styles"] = {
-        style_id: asset for style_id, asset in catalog["styles"].items()
-        if uses_region_version_path(asset)
-    }
+    retained_styles = {}
+    for style_id, asset in catalog["styles"].items():
+        if not isinstance(asset, dict):
+            continue
+        url = str(asset.get("downloadUrl") or "")
+        if not url.startswith(prefix):
+            continue
+        object_parts = url[len(prefix):].split("/")
+        if len(object_parts) != 4 or object_parts[0] != "styles" or object_parts[1] != style_id:
+            continue
+        try:
+            datetime.strptime(object_parts[2], "%d.%m.%Y-%H-%M")
+        except ValueError:
+            continue
+        if STYLE_PATTERN.match(object_parts[3]):
+            retained_styles[style_id] = asset
+    catalog["styles"] = retained_styles
 
 
 def asset_version(name: str) -> int:
@@ -163,13 +180,28 @@ def write_catalog(path: Path, catalog: dict) -> None:
     temporary.replace(path)
 
 
+def set_shared_styles(catalog: dict, shared_styles: dict) -> bool:
+    before = json.dumps(catalog.get("styles", {}), sort_keys=True, separators=(",", ":"))
+    catalog["styles"] = shared_styles
+    changed = before != json.dumps(shared_styles, sort_keys=True, separators=(",", ":"))
+    if changed:
+        catalog["updatedAt"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return changed
+
+
 def main() -> None:
     args = parse_args()
     base_url = args.r2_public_base_url.strip().rstrip("/")
     if not base_url.startswith("https://"):
         raise ValueError("The R2 public base URL must use HTTPS.")
 
-    if args.batch_json:
+    if args.styles_only:
+        if args.batch_json or args.release_json or args.region_id or args.source_updated_at:
+            raise ValueError("Style-only mode cannot include map release arguments.")
+        if not args.shared_style_json:
+            raise ValueError("Style-only mode requires --shared-style-json.")
+        updates = []
+    elif args.batch_json:
         if args.release_json or args.region_id or args.source_updated_at:
             raise ValueError("Use either --batch-json or the single-release arguments, not both.")
         updates = json.loads(args.batch_json.read_text(encoding="utf-8"))
@@ -206,9 +238,23 @@ def main() -> None:
         apply_release(r2_catalog, region_id, release_tag, release_url,
                       source_updated_at, assets, published_at)
 
+    if args.shared_style_json:
+        shared_styles = json.loads(args.shared_style_json.read_text(encoding="utf-8"))
+        if not isinstance(shared_styles, dict):
+            raise ValueError("The shared style manifest must be a JSON object.")
+        if args.styles_only:
+            set_shared_styles(github_catalog, shared_styles)
+            set_shared_styles(r2_catalog, shared_styles)
+        else:
+            github_catalog["styles"] = shared_styles
+            r2_catalog["styles"] = shared_styles
+
     write_catalog(args.catalog, github_catalog)
     write_catalog(args.r2_catalog_output, r2_catalog)
-    print(f"Updated GitHub and R2 catalogs for {len(updates)} region(s).", flush=True)
+    if args.styles_only:
+        print("Updated GitHub and R2 catalogs for shared styles.", flush=True)
+    else:
+        print(f"Updated GitHub and R2 catalogs for {len(updates)} region(s).", flush=True)
     print(f"R2 catalog contains {len(r2_catalog['regions'])} region(s) and "
           f"{len(r2_catalog['styles'])} style(s).", flush=True)
 
