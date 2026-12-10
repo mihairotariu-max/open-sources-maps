@@ -136,13 +136,24 @@
   "schemaVersion": 1,
   "styles": {
     "osm-bright": {
-      "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/styles-osm-bright-10.12.2026-00-39.zip",
-      "name": "styles-osm-bright-10.12.2026-00-39.zip",
-      "sha256": "sha256:a6663155644641a6ddde9d04841455d8103da2efcf1f71f6a2941516cf620e4d",
+      "configHash": "sha256:ad9af90446478cc43b02fbdb7c8eb5a73b11d4ed7fc122d08ce29a06a3e11153",
+      "contentHash": "sha256:9282e9c00c2ab20bcfeaca2999585b6522346330316324e68a9605020710ac63",
+      "displayName": "OSM Bright",
+      "downloadUrl": "https://maps.autodescoperire.ro/styles/osm-bright/10.12.2026-05-08/styles-osm-bright-10.12.2026-05-08.zip",
+      "name": "styles-osm-bright-10.12.2026-05-08.zip",
+      "sha256": "sha256:ee429290b5d0063d1300834fa4c16e4de382f8e7930008e2d94b8ea1bfad0ecf",
       "size": 48105329,
-      "uploadedAt": "2026-12-10T00:58:31Z",
-      "version": 1796863140000
+      "sourceCommits": {
+        "fonts": "025ff2b2f84cc0fdf11f7b1d74b3a784595fe7a4",
+        "style": "286b174adbd6e8693887841d6cfdf7445cd5f8c0"
+      },
+      "sourceRefs": {
+        "fonts": "openmaptiles/fonts@gh-pages",
+        "style": "openmaptiles/osm-bright-gl-style@gh-pages"
+      },
+      "uploadedAt": "2026-12-10T05:08:46.630318Z",
+      "version": 1796879280000
     }
   },
-  "updatedAt": "2026-12-10T00:58:49Z"
+  "updatedAt": "2026-12-10T05:08:48.365550Z"
 }
