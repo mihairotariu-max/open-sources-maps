@@ -1,18 +1,15 @@
-name: Generate offline map region
+name: Generate offline map regions
+run-name: Map generation batch ${{ inputs.batch_id }}
 
 on:
   workflow_dispatch:
     inputs:
-      region_id:
-        description: Geofabrik region ID
+      batch_id:
+        description: Map refresh ID used to associate the run with its refresh log
         required: true
         type: string
-      pbf_url:
-        description: Geofabrik PBF download URL
-        required: true
-        type: string
-      source_updated_at:
-        description: Timestamp reported by the upstream source
+      regions_json:
+        description: JSON array of stale regions to generate in parallel
         required: true
         type: string
 
@@ -22,8 +19,14 @@ concurrency:
 
 jobs:
   generate:
+    name: Map region - ${{ matrix.region.region_id }}
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        region: ${{ fromJSON(inputs.regions_json) }}
     permissions:
       contents: write
     steps:
@@ -41,6 +44,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Osmium extraction tool
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --yes osmium-tool
+
       - name: Install address-index dependencies
         run: |
           set -euo pipefail
@@ -50,9 +59,9 @@ jobs:
         id: build
         shell: bash
         env:
-          REGION_ID: ${{ inputs.region_id }}
-          PBF_URL: ${{ inputs.pbf_url }}
-          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
+          REGION_ID: ${{ matrix.region.region_id }}
+          PBF_URL: ${{ matrix.region.pbf_url }}
+          SOURCE_UPDATED_AT: ${{ matrix.region.source_updated_at }}
         run: |
           set -euo pipefail
           python tools/offline-map-generator/build_region.py \
@@ -71,7 +80,7 @@ jobs:
           R2_ENDPOINT: https://d83621e95c7809c3aa1a1b0ede1cc353.r2.cloudflarestorage.com
           R2_BUCKET: postie-offline-maps
           ASSET_DIR: ${{ steps.build.outputs.asset_dir }}
-          REGION_ID: ${{ inputs.region_id }}
+          REGION_ID: ${{ matrix.region.region_id }}
           BUILD_TIMESTAMP: ${{ steps.build.outputs.timestamp }}
         run: |
           set -euo pipefail
@@ -104,8 +113,8 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          REGION_ID: ${{ inputs.region_id }}
-          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
+          REGION_ID: ${{ matrix.region.region_id }}
+          SOURCE_UPDATED_AT: ${{ matrix.region.source_updated_at }}
           ASSET_DIR: ${{ steps.build.outputs.asset_dir }}
           RELEASE_TAG: ${{ steps.build.outputs.tag }}
           BUILD_TIMESTAMP: ${{ steps.build.outputs.timestamp }}
@@ -134,6 +143,16 @@ jobs:
           fi
           echo "Published GitHub release $RELEASE_TAG with R2 copies."
 
+
+  publish-catalog:
+    needs: generate
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release repository
+        uses: actions/checkout@v4
+
       - name: Publish latest maps catalog to GitHub and R2
         shell: bash
         env:
@@ -143,20 +162,46 @@ jobs:
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://d83621e95c7809c3aa1a1b0ede1cc353.r2.cloudflarestorage.com
           R2_BUCKET: postie-offline-maps
-          REGION_ID: ${{ inputs.region_id }}
-          SOURCE_UPDATED_AT: ${{ inputs.source_updated_at }}
-          RELEASE_TAG: ${{ steps.build.outputs.tag }}
           R2_PUBLIC_BASE_URL: https://maps.autodescoperire.ro
           R2_CATALOG_PATH: ${{ runner.temp }}/r2-offline-map-catalog.json
+          REGIONS_JSON: ${{ inputs.regions_json }}
         run: |
           set -euo pipefail
-          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
-            > "$RUNNER_TEMP/offline-map-release.json"
+          git fetch origin "$GITHUB_REF_NAME"
+          git reset --hard "origin/$GITHUB_REF_NAME"
+          printf '%s' "$REGIONS_JSON" > "$RUNNER_TEMP/map-regions.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
+            > "$RUNNER_TEMP/offline-map-releases.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          regions_path = Path(os.environ["RUNNER_TEMP"]) / "map-regions.json"
+          releases_path = Path(os.environ["RUNNER_TEMP"]) / "offline-map-releases.json"
+          output_path = Path(os.environ["RUNNER_TEMP"]) / "offline-map-release-batch.json"
+          regions = json.loads(regions_path.read_text(encoding="utf-8"))
+          releases = json.loads(releases_path.read_text(encoding="utf-8"))
+          batch = []
+          for region in regions:
+              region_id = str(region["region_id"])
+              prefix = f"offline-maps-{region_id}-"
+              matching = [release for release in releases
+                          if str(release.get("tag_name", "")).startswith(prefix)]
+              if not matching:
+                  raise SystemExit(f"No generated GitHub release found for {region_id}.")
+              release = max(matching, key=lambda item: item.get("created_at") or "")
+              batch.append({
+                  "region_id": region_id,
+                  "source_updated_at": region["source_updated_at"],
+                  "release": release,
+              })
+          output_path.write_text(json.dumps(batch), encoding="utf-8")
+          print(f"Prepared catalog updates for {len(batch)} region(s).")
+          PY
           python tools/offline-map-generator/update_catalog.py \
             --catalog offline-map-catalog.json \
-            --release-json "$RUNNER_TEMP/offline-map-release.json" \
-            --region-id "$REGION_ID" \
-            --source-updated-at "$SOURCE_UPDATED_AT" \
+            --batch-json "$RUNNER_TEMP/offline-map-release-batch.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
             --r2-catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --r2-catalog-output "$R2_CATALOG_PATH"
@@ -164,14 +209,25 @@ jobs:
             echo "R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must be configured as GitHub Actions secrets." >&2
             exit 1
           fi
-          gh release upload "$RELEASE_TAG" "$R2_CATALOG_PATH" --clobber
+          mapfile -t RELEASE_TAGS < <(python - "$RUNNER_TEMP/offline-map-release-batch.json" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          for item in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
+              print(item["release"]["tag_name"])
+          PY
+          )
+          for release_tag in "${RELEASE_TAGS[@]}"; do
+            gh release upload "$release_tag" "$R2_CATALOG_PATH" --clobber
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add offline-map-catalog.json
           if git diff --cached --quiet; then
             echo "The offline-map catalog already contains these versions."
           else
-            git commit -m "Update offline map catalog for $REGION_ID"
+            git commit -m "Update offline map catalog for generated regions"
             git push origin "HEAD:$GITHUB_REF_NAME"
           fi
           aws s3 cp "$R2_CATALOG_PATH" "s3://$R2_BUCKET/offline-map-catalog.json" \
@@ -179,4 +235,4 @@ jobs:
             --region auto \
             --cache-control "public,max-age=60,must-revalidate" \
             --only-show-errors
-          echo "Published the GitHub catalog to the repository branch and the R2-only catalog to GitHub Releases and R2."
+          echo "Published the updated catalogs to the GitHub branch, releases, and R2."
