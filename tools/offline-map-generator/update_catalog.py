@@ -24,6 +24,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--region-id")
     parser.add_argument("--source-updated-at")
     parser.add_argument("--batch-json", type=Path, help="JSON array containing region/source/release objects")
+    parser.add_argument("--regions-config", type=Path,
+                        help="User-maintained list of map regions allowed in the catalogs")
     parser.add_argument("--shared-style-json", type=Path,
                         help="JSON object containing the shared styles and their R2 URLs")
     parser.add_argument("--styles-only", action="store_true",
@@ -139,7 +141,8 @@ def make_asset(asset: dict[str, object], base_url: str, region_id: str) -> dict[
 
 
 def apply_release(catalog: dict, region_id: str, release_tag: str, release_url: str,
-                  source_updated_at: str, assets: list[dict[str, object]], published_at: str) -> None:
+                  source_updated_at: str, assets: list[dict[str, object]], published_at: str,
+                  region_name: str | None = None) -> None:
     region_assets: dict[str, dict[str, object]] = {}
     style_assets: list[tuple[str, dict[str, object]]] = []
     for asset in assets:
@@ -160,6 +163,7 @@ def apply_release(catalog: dict, region_id: str, release_tag: str, release_url: 
 
     catalog["regions"][region_id] = {
         "regionId": region_id,
+        "name": region_name or region_id,
         "sourceUpdatedAt": source_updated_at,
         "updatedAt": published_at,
         "releaseTag": release_tag,
@@ -189,6 +193,35 @@ def set_shared_styles(catalog: dict, shared_styles: dict) -> bool:
     return changed
 
 
+def configured_region_ids(config_path: Path) -> set[str]:
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("schemaVersion") != 1 or not isinstance(config.get("sources"), list):
+        raise ValueError("The offline map region configuration has an unsupported format.")
+    region_ids = set()
+    for source in config["sources"]:
+        keep_regions = source.get("keepRegions") or []
+        targets = keep_regions or [{
+            "regionId": source.get("regionId") or source.get("id") or source.get("geofabrikRegionId"),
+        }]
+        for target in targets:
+            region_id = str(target.get("regionId") or "").strip().lower()
+            if not region_id:
+                raise ValueError("Every configured map source must resolve to a region ID.")
+            if region_id in region_ids:
+                raise ValueError(f"Duplicate configured map region ID: {region_id}.")
+            region_ids.add(region_id)
+    return region_ids
+
+
+def retain_configured_regions(catalog: dict, region_ids: set[str]) -> bool:
+    previous_regions = catalog.get("regions", {})
+    retained_regions = {region_id: region for region_id, region in previous_regions.items()
+                        if region_id in region_ids}
+    changed = retained_regions.keys() != previous_regions.keys()
+    catalog["regions"] = retained_regions
+    return changed
+
+
 def main() -> None:
     args = parse_args()
     base_url = args.r2_public_base_url.strip().rstrip("/")
@@ -212,6 +245,7 @@ def main() -> None:
             raise ValueError("Single-release mode requires --release-json, --region-id, and --source-updated-at.")
         updates = [{
             "region_id": args.region_id,
+            "region_name": None,
             "source_updated_at": args.source_updated_at,
             "release": json.loads(args.release_json.read_text(encoding="utf-8")),
         }]
@@ -219,10 +253,19 @@ def main() -> None:
     github_catalog = load_catalog(args.catalog)
     r2_catalog = load_r2_catalog(args.r2_catalog_url)
     retain_r2_assets(r2_catalog, base_url)
+    if args.regions_config:
+        configured_ids = configured_region_ids(args.regions_config)
+        github_regions_changed = retain_configured_regions(github_catalog, configured_ids)
+        r2_regions_changed = retain_configured_regions(r2_catalog, configured_ids)
+        if github_regions_changed or r2_regions_changed:
+            updated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+            github_catalog["updatedAt"] = updated_at
+            r2_catalog["updatedAt"] = updated_at
 
     for update in updates:
         region_id = str(update.get("region_id") or "").strip()
         source_updated_at = str(update.get("source_updated_at") or "").strip()
+        region_name = str(update.get("region_name") or "").strip() or None
         release = update.get("release")
         if not region_id or not source_updated_at or not isinstance(release, dict):
             raise ValueError("Each batch entry must include region_id, source_updated_at, and a release object.")
@@ -234,9 +277,9 @@ def main() -> None:
         published_at = max((str(asset.get("uploadedAt") or "") for asset in assets), default="") or \
             datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
         apply_release(github_catalog, region_id, release_tag, release_url,
-                      source_updated_at, assets, published_at)
+                      source_updated_at, assets, published_at, region_name)
         apply_release(r2_catalog, region_id, release_tag, release_url,
-                      source_updated_at, assets, published_at)
+                      source_updated_at, assets, published_at, region_name)
 
     if args.shared_style_json:
         shared_styles = json.loads(args.shared_style_json.read_text(encoding="utf-8"))
