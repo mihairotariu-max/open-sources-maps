@@ -14,6 +14,27 @@
           "boundaryRelationId": 536780
         }
       ]
+    },
+    {
+      "id": "romania",
+      "name": "Romania",
+      "geofabrikRegionId": "romania",
+      "pbfUrl": "https://download.geofabrik.de/europe/romania-latest.osm.pbf",
+      "stateUrl": "https://download.geofabrik.de/europe/romania/updates/state.txt"
+    },
+    {
+      "id": "greece",
+      "name": "Greece",
+      "geofabrikRegionId": "greece",
+      "pbfUrl": "https://download.geofabrik.de/europe/greece-latest.osm.pbf",
+      "stateUrl": "https://download.geofabrik.de/europe/greece/updates/state.txt"
+    },
+    {
+      "id": "paraguay",
+      "name": "Paraguay",
+      "geofabrikRegionId": "paraguay",
+      "pbfUrl": "https://download.geofabrik.de/south-america/paraguay-latest.osm.pbf",
+      "stateUrl": "https://download.geofabrik.de/south-america/paraguay/updates/state.txt"
     }
   ]
 }
