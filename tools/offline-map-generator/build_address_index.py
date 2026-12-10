@@ -108,16 +108,18 @@ def default_output_path(source: Path, version: str) -> Path:
 
 def point_for_way(way: object) -> tuple[float, float] | None:
     """Return the mean of available vertex coordinates as a representative point."""
-    longitudes: list[float] = []
-    latitudes: list[float] = []
+    longitude_sum = 0.0
+    latitude_sum = 0.0
+    count = 0
     for node in way.nodes:
         location = node.location
         if location.valid():
-            longitudes.append(location.lon)
-            latitudes.append(location.lat)
-    if not longitudes:
+            longitude_sum += location.lon
+            latitude_sum += location.lat
+            count += 1
+    if not count:
         return None
-    return sum(latitudes) / len(latitudes), sum(longitudes) / len(longitudes)
+    return latitude_sum / count, longitude_sum / count
 
 
 def address_text(tags: dict[str, str]) -> str:
@@ -148,11 +150,7 @@ class AddressHandler:
         self.insert = connection.cursor()
         self.rows_written = 0
 
-    def add(self, tags_view: object, latitude: float, longitude: float) -> None:
-        tags = {tag.k: tag.v for tag in tags_view}
-        if not should_index(tags):
-            return
-
+    def add(self, tags: dict[str, str], latitude: float, longitude: float) -> None:
         address = address_text(tags)
         name = tags.get("name", "").strip()
         if not name:
@@ -177,13 +175,18 @@ class AddressHandler:
 
     def node(self, node: object) -> None:
         if node.location.valid():
-            self.add(node.tags, node.location.lat, node.location.lon)
+            tags = {tag.k: tag.v for tag in node.tags}
+            if should_index(tags):
+                self.add(tags, node.location.lat, node.location.lon)
 
     def way(self, way: object) -> None:
+        tags = {tag.k: tag.v for tag in way.tags}
+        if not should_index(tags):
+            return
         point = point_for_way(way)
         if point is not None:
             latitude, longitude = point
-            self.add(way.tags, latitude, longitude)
+            self.add(tags, latitude, longitude)
 
 
 def build_database(source: Path, destination: Path) -> int:
