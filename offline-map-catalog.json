@@ -3,134 +3,138 @@
     "greece": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/address_search_offline-greece-10.12.2026-00-39.sqlite",
-          "name": "address_search_offline-greece-10.12.2026-00-39.sqlite",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/address_search_offline-greece-10.12.2026-12-39.sqlite",
+          "name": "address_search_offline-greece-10.12.2026-12-39.sqlite",
           "sha256": "sha256:7c6ccd8be0b32434b9802ee178634350a9b90c29f064e1f96624a5164bef6f8e",
           "size": 45572096,
-          "uploadedAt": "2026-12-10T00:58:30Z",
-          "version": 1796863140000
+          "uploadedAt": "2026-12-10T13:02:27Z",
+          "version": 1796906340000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/maps-greece-10.12.2026-00-39.pmtiles",
-          "name": "maps-greece-10.12.2026-00-39.pmtiles",
-          "sha256": "sha256:0c513b2c89ab31a786e900874504450718eb05b6b15d83d24734f98f576502ed",
-          "size": 335934622,
-          "uploadedAt": "2026-12-10T00:58:42Z",
-          "version": 1796863140000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/maps-greece-10.12.2026-12-39.pmtiles",
+          "name": "maps-greece-10.12.2026-12-39.pmtiles",
+          "sha256": "sha256:4ee64aae2d42d38dd63d037907da531082f73108562398649309d98d4d69ccc9",
+          "size": 335942813,
+          "uploadedAt": "2026-12-10T13:02:39Z",
+          "version": 1796906340000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-00-39/routing-greece-10.12.2026-00-39.tar",
-          "name": "routing-greece-10.12.2026-00-39.tar",
-          "sha256": "sha256:c7dee0af50e18430c27c7e13b51c41be25a235b1a93d112536c39f1019b1f8c2",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/routing-greece-10.12.2026-12-39.tar",
+          "name": "routing-greece-10.12.2026-12-39.tar",
+          "sha256": "sha256:d0110408b0edbd27aeeacba729419a78e59cd2673d342d75d9362b4facef7587",
           "size": 564541440,
-          "uploadedAt": "2026-12-10T00:58:49Z",
-          "version": 1796863140000
+          "uploadedAt": "2026-12-10T13:02:47Z",
+          "version": 1796906340000
         }
       },
+      "name": "Greece",
       "regionId": "greece",
-      "releaseTag": "offline-maps-greece-10.12.2026-00-39",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-10.12.2026-00-39",
+      "releaseTag": "offline-maps-greece-10.12.2026-12-39",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-10.12.2026-12-39",
       "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
-      "updatedAt": "2026-12-10T00:58:49Z"
+      "updatedAt": "2026-12-10T13:02:47Z"
     },
     "paraguay": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/address_search_offline-paraguay-10.12.2026-00-25.sqlite",
-          "name": "address_search_offline-paraguay-10.12.2026-00-25.sqlite",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-12-39/address_search_offline-paraguay-10.12.2026-12-39.sqlite",
+          "name": "address_search_offline-paraguay-10.12.2026-12-39.sqlite",
           "sha256": "sha256:343dbc1c6e3f860645b420fa84946475559e1d70be783d96b9a031ee8b49c1d9",
           "size": 14123008,
-          "uploadedAt": "2026-12-10T00:38:08Z",
-          "version": 1796862300000
+          "uploadedAt": "2026-12-10T12:52:29Z",
+          "version": 1796906340000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/maps-paraguay-10.12.2026-00-25.pmtiles",
-          "name": "maps-paraguay-10.12.2026-00-25.pmtiles",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-12-39/maps-paraguay-10.12.2026-12-39.pmtiles",
+          "name": "maps-paraguay-10.12.2026-12-39.pmtiles",
           "sha256": "sha256:351b0496ddc19892b38ce6832816e9b62a83ffd9df3dd6a69d6d7eb473ba1481",
           "size": 117359608,
-          "uploadedAt": "2026-12-10T00:38:13Z",
-          "version": 1796862300000
+          "uploadedAt": "2026-12-10T12:52:33Z",
+          "version": 1796906340000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-00-25/routing-paraguay-10.12.2026-00-25.tar",
-          "name": "routing-paraguay-10.12.2026-00-25.tar",
-          "sha256": "sha256:b9fc1291cf269b024daa421c1658e1365d961a2f16ecd77a5d2b381bb1c625d7",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/paraguay/10.12.2026-12-39/routing-paraguay-10.12.2026-12-39.tar",
+          "name": "routing-paraguay-10.12.2026-12-39.tar",
+          "sha256": "sha256:b1d704275e26a043d6c05be39e19ef276b25981376e77a38de4172e42ab81633",
           "size": 124794880,
-          "uploadedAt": "2026-12-10T00:38:12Z",
-          "version": 1796862300000
+          "uploadedAt": "2026-12-10T12:52:33Z",
+          "version": 1796906340000
         }
       },
+      "name": "Paraguay",
       "regionId": "paraguay",
-      "releaseTag": "offline-maps-paraguay-10.12.2026-00-25",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-paraguay-10.12.2026-00-25",
+      "releaseTag": "offline-maps-paraguay-10.12.2026-12-39",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-paraguay-10.12.2026-12-39",
       "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
-      "updatedAt": "2026-12-10T00:38:13Z"
+      "updatedAt": "2026-12-10T12:52:33Z"
     },
     "romania": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/address_search_offline-romania-10.12.2026-00-05.sqlite",
-          "name": "address_search_offline-romania-10.12.2026-00-05.sqlite",
-          "sha256": "sha256:1f73cde27360e6878105ceb0e84cecb6fcdcd375c9c32440d7dcdc21bfa7f52f",
-          "size": 209059840,
-          "uploadedAt": "2026-12-10T00:21:27Z",
-          "version": 1796861100000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-12-39/address_search_offline-romania-10.12.2026-12-39.sqlite",
+          "name": "address_search_offline-romania-10.12.2026-12-39.sqlite",
+          "sha256": "sha256:bfd1f5068620ab40e831f43628ae0a8033e8eb5f25a699e3c63a53408f70552e",
+          "size": 209063936,
+          "uploadedAt": "2026-12-10T13:03:22Z",
+          "version": 1796906340000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/maps-romania-10.12.2026-00-05.pmtiles",
-          "name": "maps-romania-10.12.2026-00-05.pmtiles",
-          "sha256": "sha256:c0eeeb79a389ae3940b73a4dca8d98563eabccb7a9feac6293d1fdd4ce407919",
-          "size": 456747294,
-          "uploadedAt": "2026-12-10T00:21:34Z",
-          "version": 1796861100000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-12-39/maps-romania-10.12.2026-12-39.pmtiles",
+          "name": "maps-romania-10.12.2026-12-39.pmtiles",
+          "sha256": "sha256:b1a02acb5250af7a28a146b84b2f2b2682379eec0072898d22edd9a58d93e25c",
+          "size": 456805062,
+          "uploadedAt": "2026-12-10T13:03:53Z",
+          "version": 1796906340000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-00-05/routing-romania-10.12.2026-00-05.tar",
-          "name": "routing-romania-10.12.2026-00-05.tar",
-          "sha256": "sha256:b2ed3a3faaa3cd00ba9cb5c181f72fab16565769190f2856ea390b7d2048c9d6",
-          "size": 403671040,
-          "uploadedAt": "2026-12-10T00:21:31Z",
-          "version": 1796861100000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/romania/10.12.2026-12-39/routing-romania-10.12.2026-12-39.tar",
+          "name": "routing-romania-10.12.2026-12-39.tar",
+          "sha256": "sha256:457919552940f071a07b80fdac4682473859e8585b2868b80980bb399cf619c2",
+          "size": 403742720,
+          "uploadedAt": "2026-12-10T13:03:48Z",
+          "version": 1796906340000
         }
       },
+      "name": "Romania",
       "regionId": "romania",
-      "releaseTag": "offline-maps-romania-10.12.2026-00-05",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-romania-10.12.2026-00-05",
-      "sourceUpdatedAt": "2026-12-08T21\\:21\\:32Z",
-      "updatedAt": "2026-12-10T00:21:34Z"
+      "releaseTag": "offline-maps-romania-10.12.2026-12-39",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-romania-10.12.2026-12-39",
+      "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
+      "updatedAt": "2026-12-10T13:03:53Z"
     },
     "singapore": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/address_search_offline-singapore-10.12.2026-00-05.sqlite",
-          "name": "address_search_offline-singapore-10.12.2026-00-05.sqlite",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-12-39/address_search_offline-singapore-10.12.2026-12-39.sqlite",
+          "name": "address_search_offline-singapore-10.12.2026-12-39.sqlite",
           "sha256": "sha256:9ae772a897f8250eb7f21136d8baf0925bfe5adabaefbf19d0b10d39378de3c1",
           "size": 16670720,
-          "uploadedAt": "2026-12-10T00:12:26Z",
-          "version": 1796861100000
+          "uploadedAt": "2026-12-10T12:46:00Z",
+          "version": 1796906340000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/maps-singapore-10.12.2026-00-05.pmtiles",
-          "name": "maps-singapore-10.12.2026-00-05.pmtiles",
-          "sha256": "sha256:a7f61e600b7cfdc50da0cae9ede4f77a65c85d6076cc38150060f6ede486da98",
-          "size": 26497053,
-          "uploadedAt": "2026-12-10T00:12:26Z",
-          "version": 1796861100000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-12-39/maps-singapore-10.12.2026-12-39.pmtiles",
+          "name": "maps-singapore-10.12.2026-12-39.pmtiles",
+          "sha256": "sha256:69b58ccdb4a60591be71f3b2920d1b26533a7180daada8770ca072c442e0d4d7",
+          "size": 26491477,
+          "uploadedAt": "2026-12-10T12:46:00Z",
+          "version": 1796906340000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-00-05/routing-singapore-10.12.2026-00-05.tar",
-          "name": "routing-singapore-10.12.2026-00-05.tar",
-          "sha256": "sha256:692849ca49718075a7979fb60fb234cba181dbff9c71b9edbc99bf861a5f6a34",
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/singapore/10.12.2026-12-39/routing-singapore-10.12.2026-12-39.tar",
+          "name": "routing-singapore-10.12.2026-12-39.tar",
+          "sha256": "sha256:1575753883befef5ac1c67f569c5c0ce3ed421d8ceffbf37ebc3d5a90a183ab2",
           "size": 70881280,
-          "uploadedAt": "2026-12-10T00:12:26Z",
-          "version": 1796861100000
+          "uploadedAt": "2026-12-10T12:46:02Z",
+          "version": 1796906340000
         }
       },
+      "name": "Singapore",
       "regionId": "singapore",
-      "releaseTag": "offline-maps-singapore-10.12.2026-00-05",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-singapore-10.12.2026-00-05",
+      "releaseTag": "offline-maps-singapore-10.12.2026-12-39",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-singapore-10.12.2026-12-39",
       "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
-      "updatedAt": "2026-12-10T00:12:26Z"
+      "updatedAt": "2026-12-10T12:46:02Z"
     }
   },
   "schemaVersion": 1,
@@ -139,21 +143,13 @@
       "configHash": "sha256:ad9af90446478cc43b02fbdb7c8eb5a73b11d4ed7fc122d08ce29a06a3e11153",
       "contentHash": "sha256:9282e9c00c2ab20bcfeaca2999585b6522346330316324e68a9605020710ac63",
       "displayName": "OSM Bright",
-      "downloadUrl": "https://maps.autodescoperire.ro/styles/osm-bright/10.12.2026-05-08/styles-osm-bright-10.12.2026-05-08.zip",
-      "name": "styles-osm-bright-10.12.2026-05-08.zip",
+      "downloadUrl": "https://maps.autodescoperire.ro/styles/osm-bright/10.12.2026-13-04/styles-osm-bright-10.12.2026-13-04.zip",
+      "name": "styles-osm-bright-10.12.2026-13-04.zip",
       "sha256": "sha256:ee429290b5d0063d1300834fa4c16e4de382f8e7930008e2d94b8ea1bfad0ecf",
       "size": 48105329,
-      "sourceCommits": {
-        "fonts": "025ff2b2f84cc0fdf11f7b1d74b3a784595fe7a4",
-        "style": "286b174adbd6e8693887841d6cfdf7445cd5f8c0"
-      },
-      "sourceRefs": {
-        "fonts": "openmaptiles/fonts@gh-pages",
-        "style": "openmaptiles/osm-bright-gl-style@gh-pages"
-      },
-      "uploadedAt": "2026-12-10T05:08:46.630318Z",
-      "version": 1796879280000
+      "uploadedAt": "2026-12-10T13:04:34.961817Z",
+      "version": 1796907840000
     }
   },
-  "updatedAt": "2026-12-10T05:08:48.365550Z"
+  "updatedAt": "2026-12-10T12:52:33Z"
 }
