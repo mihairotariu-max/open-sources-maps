@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "malaysia-singapore-brunei",
+      "name": "Malaysia, Singapore, and Brunei",
+      "geofabrikRegionId": "malaysia-singapore-brunei",
+      "pbfUrl": "https://download.geofabrik.de/asia/malaysia-singapore-brunei-latest.osm.pbf",
+      "stateUrl": "https://download.geofabrik.de/asia/malaysia-singapore-brunei/updates/state.txt",
+      "keepRegions": [
+        {
+          "regionId": "singapore",
+          "name": "Singapore",
+          "boundaryRelationId": 536780
+        }
+      ]
+    }
+  ]
+}
