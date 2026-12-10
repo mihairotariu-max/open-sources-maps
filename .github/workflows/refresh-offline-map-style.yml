@@ -65,6 +65,7 @@ jobs:
             "${REFRESH_ARGS[@]}"
           python tools/offline-map-generator/update_catalog.py \
             --catalog offline-map-catalog.json \
+            --regions-config offline-map-region-rules.json \
             --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --styles-only \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
