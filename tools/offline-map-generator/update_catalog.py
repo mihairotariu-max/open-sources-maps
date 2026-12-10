@@ -20,9 +20,10 @@ STYLE_PATTERN = re.compile(r"^styles-(.+)-\d{2}\.\d{2}\.\d{4}-\d{2}-\d{2}\.zip$"
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--catalog", type=Path, required=True, help="GitHub branch catalog to preserve and update")
-    parser.add_argument("--release-json", type=Path, required=True)
-    parser.add_argument("--region-id", required=True)
-    parser.add_argument("--source-updated-at", required=True)
+    parser.add_argument("--release-json", type=Path, help="One GitHub release JSON document")
+    parser.add_argument("--region-id")
+    parser.add_argument("--source-updated-at")
+    parser.add_argument("--batch-json", type=Path, help="JSON array containing region/source/release objects")
     parser.add_argument("--r2-public-base-url", required=True)
     parser.add_argument("--r2-catalog-url", required=True)
     parser.add_argument("--r2-catalog-output", type=Path, required=True)
@@ -168,26 +169,46 @@ def main() -> None:
     if not base_url.startswith("https://"):
         raise ValueError("The R2 public base URL must use HTTPS.")
 
-    release = json.loads(args.release_json.read_text(encoding="utf-8"))
-    release_tag = str(release.get("tag_name") or "")
-    release_url = str(release.get("html_url") or "")
-    if not release_tag or not release_url:
-        raise ValueError("The GitHub release JSON must include tag_name and html_url.")
-    assets = [make_asset(asset, base_url, args.region_id) for asset in release.get("assets", [])]
-    published_at = max((str(asset.get("uploadedAt") or "") for asset in assets), default="") or \
-        datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    if args.batch_json:
+        if args.release_json or args.region_id or args.source_updated_at:
+            raise ValueError("Use either --batch-json or the single-release arguments, not both.")
+        updates = json.loads(args.batch_json.read_text(encoding="utf-8"))
+        if not isinstance(updates, list) or not updates:
+            raise ValueError("The batch JSON must contain a non-empty array of map releases.")
+    else:
+        if not args.release_json or not args.region_id or not args.source_updated_at:
+            raise ValueError("Single-release mode requires --release-json, --region-id, and --source-updated-at.")
+        updates = [{
+            "region_id": args.region_id,
+            "source_updated_at": args.source_updated_at,
+            "release": json.loads(args.release_json.read_text(encoding="utf-8")),
+        }]
 
     github_catalog = load_catalog(args.catalog)
-    apply_release(github_catalog, args.region_id, release_tag, release_url,
-                  args.source_updated_at, assets, published_at)
-    write_catalog(args.catalog, github_catalog)
-
     r2_catalog = load_r2_catalog(args.r2_catalog_url)
     retain_r2_assets(r2_catalog, base_url)
-    apply_release(r2_catalog, args.region_id, release_tag, release_url,
-                  args.source_updated_at, assets, published_at)
+
+    for update in updates:
+        region_id = str(update.get("region_id") or "").strip()
+        source_updated_at = str(update.get("source_updated_at") or "").strip()
+        release = update.get("release")
+        if not region_id or not source_updated_at or not isinstance(release, dict):
+            raise ValueError("Each batch entry must include region_id, source_updated_at, and a release object.")
+        release_tag = str(release.get("tag_name") or "")
+        release_url = str(release.get("html_url") or "")
+        if not release_tag or not release_url:
+            raise ValueError("The GitHub release JSON must include tag_name and html_url.")
+        assets = [make_asset(asset, base_url, region_id) for asset in release.get("assets", [])]
+        published_at = max((str(asset.get("uploadedAt") or "") for asset in assets), default="") or \
+            datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+        apply_release(github_catalog, region_id, release_tag, release_url,
+                      source_updated_at, assets, published_at)
+        apply_release(r2_catalog, region_id, release_tag, release_url,
+                      source_updated_at, assets, published_at)
+
+    write_catalog(args.catalog, github_catalog)
     write_catalog(args.r2_catalog_output, r2_catalog)
-    print(f"Updated GitHub catalog and R2-only catalog for {args.region_id}.", flush=True)
+    print(f"Updated GitHub and R2 catalogs for {len(updates)} region(s).", flush=True)
     print(f"R2 catalog contains {len(r2_catalog['regions'])} region(s) and "
           f"{len(r2_catalog['styles'])} style(s).", flush=True)
 
