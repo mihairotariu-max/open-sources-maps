@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -50,8 +51,6 @@ def load_configured_styles(config_path: Path) -> list[dict]:
     if config.get("schemaVersion") != 1 or not isinstance(config.get("styles"), list):
         raise ValueError("The offline map style configuration has an unsupported format.")
     styles = config["styles"]
-    if not styles:
-        raise ValueError("The offline map style configuration must include at least one style.")
     ids = set()
     for style in styles:
         style_id = str(style.get("id") or "").strip()
@@ -86,17 +85,21 @@ def style_config_hash(style: dict) -> str:
 
 def get_upstream_commits(style: dict) -> dict[str, str]:
     commits = {}
+    github_token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     sources = {"style": style["styleSource"], "fonts": style["fontsSource"]}
     for source, source_config in sources.items():
         repository = str(source_config["repository"]).strip()
         branch = str(source_config["branch"]).strip()
         encoded_branch = urllib.parse.quote(branch, safe="")
+        headers = {
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "Postie-Shared-Map-Styles",
+        }
+        if github_token:
+            headers["Authorization"] = f"Bearer {github_token}"
         request = urllib.request.Request(
             f"https://api.github.com/repos/{repository}/commits/{encoded_branch}",
-            headers={
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "Postie-Shared-Map-Styles",
-            },
+            headers=headers,
         )
         with urllib.request.urlopen(request, timeout=30) as response:
             value = json.loads(response.read().decode("utf-8"))
