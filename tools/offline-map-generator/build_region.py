@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -12,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,6 +29,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REGION_RULES_PATH = Path.cwd() / "offline-map-region-rules.json"
 DOWNLOAD_CHUNK_SIZE = 4 * 1024 * 1024
 DOWNLOAD_LOG_INTERVAL = 256 * 1024 * 1024
+DOWNLOAD_MAX_ATTEMPTS = 5
 
 
 def parse_args() -> argparse.Namespace:
@@ -71,36 +74,51 @@ def run_step(label: str, command: list[str]) -> None:
 def download(url: str, destination: Path) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "Postie-Offline-Map-Builder"})
     destination.parent.mkdir(parents=True, exist_ok=True)
-    started_at = time.monotonic()
-    digest = hashlib.sha256()
-    downloaded = 0
-    next_log_at = DOWNLOAD_LOG_INTERVAL
     print(f"Starting download: {url}", flush=True)
-    with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
-        content_length = response.headers.get("Content-Length")
-        expected = int(content_length) if content_length and content_length.isdigit() else 0
-        if expected:
-            print(f"Expected download size: {format_bytes(expected)}", flush=True)
-        while True:
-            chunk = response.read(DOWNLOAD_CHUNK_SIZE)
-            if not chunk:
-                break
-            output.write(chunk)
-            digest.update(chunk)
-            downloaded += len(chunk)
-            if downloaded >= next_log_at:
+    for attempt in range(1, DOWNLOAD_MAX_ATTEMPTS + 1):
+        started_at = time.monotonic()
+        digest = hashlib.sha256()
+        downloaded = 0
+        next_log_at = DOWNLOAD_LOG_INTERVAL
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
+                content_length = response.headers.get("Content-Length")
+                expected = int(content_length) if content_length and content_length.isdigit() else 0
                 if expected:
-                    percent = min(100, downloaded * 100 // expected)
-                    print(f"Download progress: {format_bytes(downloaded)} / "
-                          f"{format_bytes(expected)} ({percent}%)", flush=True)
-                else:
-                    print(f"Download progress: {format_bytes(downloaded)}", flush=True)
-                next_log_at = downloaded + DOWNLOAD_LOG_INTERVAL
-    if not destination.is_file() or destination.stat().st_size == 0:
-        raise RuntimeError(f"The download was empty: {url}")
-    elapsed = time.monotonic() - started_at
-    print(f"Download complete: {destination.name}; {format_bytes(downloaded)}; "
-          f"SHA-256 {digest.hexdigest()}; {elapsed:.1f} seconds", flush=True)
+                    print(f"Expected download size: {format_bytes(expected)}", flush=True)
+                while True:
+                    chunk = response.read(DOWNLOAD_CHUNK_SIZE)
+                    if not chunk:
+                        break
+                    output.write(chunk)
+                    digest.update(chunk)
+                    downloaded += len(chunk)
+                    if downloaded >= next_log_at:
+                        if expected:
+                            percent = min(100, downloaded * 100 // expected)
+                            print(f"Download progress: {format_bytes(downloaded)} / "
+                                  f"{format_bytes(expected)} ({percent}%)", flush=True)
+                        else:
+                            print(f"Download progress: {format_bytes(downloaded)}", flush=True)
+                        next_log_at = downloaded + DOWNLOAD_LOG_INTERVAL
+            if not destination.is_file() or destination.stat().st_size == 0:
+                raise RuntimeError(f"The download was empty: {url}")
+            elapsed = time.monotonic() - started_at
+            print(f"Download complete: {destination.name}; {format_bytes(downloaded)}; "
+                  f"SHA-256 {digest.hexdigest()}; {elapsed:.1f} seconds", flush=True)
+            return
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead) as error:
+            destination.unlink(missing_ok=True)
+            if isinstance(error, urllib.error.HTTPError) and error.code not in {408, 429, 500, 502, 503, 504}:
+                raise
+            if attempt == DOWNLOAD_MAX_ATTEMPTS:
+                raise RuntimeError(
+                    f"Download failed after {DOWNLOAD_MAX_ATTEMPTS} attempts: {url}"
+                ) from error
+            delay = min(60, 5 * (2 ** (attempt - 1)))
+            print(f"Download attempt {attempt}/{DOWNLOAD_MAX_ATTEMPTS} failed: {error}. "
+                  f"Retrying in {delay} seconds.", flush=True)
+            time.sleep(delay)
 
 
 def ensure_planetiler(work_root: Path) -> Path:
