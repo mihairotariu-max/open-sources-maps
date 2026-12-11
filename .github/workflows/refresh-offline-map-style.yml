@@ -68,6 +68,7 @@ jobs:
             --build-script tools/offline-map-generator/build_style_bundle.py \
             --work-dir "$RUNNER_TEMP/shared-style" \
             --output "$RUNNER_TEMP/shared-style-assets.json" \
+            --removed-styles-output "$RUNNER_TEMP/removed-style-ids.json" \
             "${REFRESH_ARGS[@]}"
           python tools/offline-map-generator/update_catalog.py \
             --regions-config "$RUNNER_TEMP/offline-map-region-config.json" \
@@ -91,3 +92,9 @@ jobs:
           else
             echo "No R2 catalog upload was needed."
           fi
+          while IFS= read -r style_id; do
+            [[ -n "$style_id" ]] || continue
+            echo "Removing inactive shared style assets from R2: $style_id"
+            aws s3 rm "s3://$R2_BUCKET/styles/$style_id/" --recursive \
+              --endpoint-url "$R2_ENDPOINT" --region auto --only-show-errors
+          done < <(python -c 'import json,sys; print("\n".join(json.load(open(sys.argv[1], encoding="utf-8"))))' "$RUNNER_TEMP/removed-style-ids.json")
