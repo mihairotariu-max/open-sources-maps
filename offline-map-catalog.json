@@ -3,36 +3,36 @@
     "greece": {
       "assets": {
         "addressSearch": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/address_search_offline-greece-10.12.2026-12-39.sqlite",
-          "name": "address_search_offline-greece-10.12.2026-12-39.sqlite",
-          "sha256": "sha256:7c6ccd8be0b32434b9802ee178634350a9b90c29f064e1f96624a5164bef6f8e",
-          "size": 45572096,
-          "uploadedAt": "2026-12-10T13:02:27Z",
-          "version": 1796906340000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/11.12.2026-03-14/address_search_offline-greece-11.12.2026-03-14.sqlite",
+          "name": "address_search_offline-greece-11.12.2026-03-14.sqlite",
+          "sha256": "sha256:e6a5bc923f437fcbcc0f76ddab996f8c1eaeac6ddfc3eb2aebaa5403a3b000a3",
+          "size": 45580288,
+          "uploadedAt": "2026-12-11T03:37:04Z",
+          "version": 1796958840000
         },
         "map": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/maps-greece-10.12.2026-12-39.pmtiles",
-          "name": "maps-greece-10.12.2026-12-39.pmtiles",
-          "sha256": "sha256:4ee64aae2d42d38dd63d037907da531082f73108562398649309d98d4d69ccc9",
-          "size": 335942813,
-          "uploadedAt": "2026-12-10T13:02:39Z",
-          "version": 1796906340000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/11.12.2026-03-14/maps-greece-11.12.2026-03-14.pmtiles",
+          "name": "maps-greece-11.12.2026-03-14.pmtiles",
+          "sha256": "sha256:0c1dea1fc00617dc11fe32d583ad0ca9ddf35dff2f5d5b880cddc834d2d58047",
+          "size": 335953038,
+          "uploadedAt": "2026-12-11T03:37:15Z",
+          "version": 1796958840000
         },
         "routing": {
-          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/10.12.2026-12-39/routing-greece-10.12.2026-12-39.tar",
-          "name": "routing-greece-10.12.2026-12-39.tar",
-          "sha256": "sha256:d0110408b0edbd27aeeacba729419a78e59cd2673d342d75d9362b4facef7587",
-          "size": 564541440,
-          "uploadedAt": "2026-12-10T13:02:47Z",
-          "version": 1796906340000
+          "downloadUrl": "https://maps.autodescoperire.ro/releases/greece/11.12.2026-03-14/routing-greece-11.12.2026-03-14.tar",
+          "name": "routing-greece-11.12.2026-03-14.tar",
+          "sha256": "sha256:b921cf02803d7f0c126b008200c86490a65c828d4b18414d72a60f656462a271",
+          "size": 564561920,
+          "uploadedAt": "2026-12-11T03:37:22Z",
+          "version": 1796958840000
         }
       },
       "name": "Greece",
       "regionId": "greece",
-      "releaseTag": "offline-maps-greece-10.12.2026-12-39",
-      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-10.12.2026-12-39",
-      "sourceUpdatedAt": "2026-12-09T21\\:20\\:55Z",
-      "updatedAt": "2026-12-10T13:02:47Z"
+      "releaseTag": "offline-maps-greece-11.12.2026-03-14",
+      "releaseUrl": "https://github.com/mihairotariu-max/open-sources-maps/releases/tag/offline-maps-greece-11.12.2026-03-14",
+      "sourceUpdatedAt": "2026-12-10T21\\:21\\:06Z",
+      "updatedAt": "2026-12-11T03:37:22Z"
     },
     "paraguay": {
       "assets": {
@@ -151,5 +151,5 @@
       "version": 1796907840000
     }
   },
-  "updatedAt": "2026-12-10T12:52:33Z"
+  "updatedAt": "2026-12-11T03:37:22Z"
 }
