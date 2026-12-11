@@ -26,7 +26,6 @@ PLANETILER_JAR_URL = (
     "v0.10.2/planetiler.jar"
 )
 SCRIPT_DIR = Path(__file__).resolve().parent
-REGION_RULES_PATH = Path.cwd() / "offline-map-region-rules.json"
 DOWNLOAD_CHUNK_SIZE = 4 * 1024 * 1024
 DOWNLOAD_LOG_INTERVAL = 256 * 1024 * 1024
 DOWNLOAD_MAX_ATTEMPTS = 5
@@ -37,6 +36,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--region-id", required=True)
     parser.add_argument("--pbf-url", required=True)
     parser.add_argument("--source-updated-at", required=True)
+    parser.add_argument("--regions-config", type=Path, required=True)
     parser.add_argument("--output-root", type=Path, default=Path("output"))
     parser.add_argument("--work-root", type=Path, default=Path("work"))
     return parser.parse_args()
@@ -130,13 +130,10 @@ def ensure_planetiler(work_root: Path) -> Path:
     return cached
 
 
-def get_region_clip_rule(region_id: str) -> dict | None:
-    if not REGION_RULES_PATH.is_file():
-        print(f"No region rules file found at {REGION_RULES_PATH}; using the full source PBF.", flush=True)
-        return None
-    rules = json.loads(REGION_RULES_PATH.read_text(encoding="utf-8"))
+def get_region_clip_rule(region_id: str, rules_path: Path) -> dict | None:
+    rules = json.loads(rules_path.read_text(encoding="utf-8"))
     if rules.get("schemaVersion") != 1 or not isinstance(rules.get("sources"), list):
-        raise RuntimeError("The offline-map-region-rules.json file has an unsupported format.")
+        raise RuntimeError("The offline-map-region-config.json file has an unsupported format.")
     for source in rules["sources"]:
         for region in source.get("keepRegions", []):
             if str(region.get("regionId", "")).strip().lower() == region_id:
@@ -235,7 +232,7 @@ def main() -> None:
     print(f"Working directory: {work_root}", flush=True)
     print(f"Downloading source PBF for {region}.", flush=True)
     download(args.pbf_url, pbf)
-    clip_rule = get_region_clip_rule(region)
+    clip_rule = get_region_clip_rule(region, args.regions_config)
     pbf = extract_configured_region(pbf, region, work_root, clip_rule)
 
     print("Preparing Planetiler executable.", flush=True)
