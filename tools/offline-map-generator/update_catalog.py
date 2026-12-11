@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update the GitHub catalog and the R2-only catalog for a new map release."""
+"""Update the public R2 offline-map catalog for a new map release."""
 
 from __future__ import annotations
 
@@ -19,7 +19,6 @@ STYLE_PATTERN = re.compile(r"^styles-(.+)-\d{2}\.\d{2}\.\d{4}-\d{2}-\d{2}\.zip$"
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--catalog", type=Path, required=True, help="GitHub branch catalog to preserve and update")
     parser.add_argument("--release-json", type=Path, help="One GitHub release JSON document")
     parser.add_argument("--region-id")
     parser.add_argument("--source-updated-at")
@@ -38,17 +37,6 @@ def parse_args() -> argparse.Namespace:
 
 def empty_catalog() -> dict:
     return {"schemaVersion": 1, "updatedAt": None, "regions": {}, "styles": {}}
-
-
-def load_catalog(path: Path) -> dict:
-    if not path.is_file():
-        return empty_catalog()
-    catalog = json.loads(path.read_text(encoding="utf-8"))
-    if catalog.get("schemaVersion") != 1:
-        raise ValueError(f"Unsupported offline-map catalog schema version in {path}.")
-    catalog.setdefault("regions", {})
-    catalog.setdefault("styles", {})
-    return catalog
 
 
 def load_r2_catalog(url: str) -> dict:
@@ -250,17 +238,12 @@ def main() -> None:
             "release": json.loads(args.release_json.read_text(encoding="utf-8")),
         }]
 
-    github_catalog = load_catalog(args.catalog)
-    r2_catalog = load_r2_catalog(args.r2_catalog_url)
-    retain_r2_assets(r2_catalog, base_url)
+    catalog = load_r2_catalog(args.r2_catalog_url)
+    retain_r2_assets(catalog, base_url)
     if args.regions_config:
         configured_ids = configured_region_ids(args.regions_config)
-        github_regions_changed = retain_configured_regions(github_catalog, configured_ids)
-        r2_regions_changed = retain_configured_regions(r2_catalog, configured_ids)
-        if github_regions_changed or r2_regions_changed:
-            updated_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-            github_catalog["updatedAt"] = updated_at
-            r2_catalog["updatedAt"] = updated_at
+        if retain_configured_regions(catalog, configured_ids):
+            catalog["updatedAt"] = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
     for update in updates:
         region_id = str(update.get("region_id") or "").strip()
@@ -276,9 +259,7 @@ def main() -> None:
         assets = [make_asset(asset, base_url, region_id) for asset in release.get("assets", [])]
         published_at = max((str(asset.get("uploadedAt") or "") for asset in assets), default="") or \
             datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
-        apply_release(github_catalog, region_id, release_tag, release_url,
-                      source_updated_at, assets, published_at, region_name)
-        apply_release(r2_catalog, region_id, release_tag, release_url,
+        apply_release(catalog, region_id, release_tag, release_url,
                       source_updated_at, assets, published_at, region_name)
 
     if args.shared_style_json:
@@ -286,20 +267,17 @@ def main() -> None:
         if not isinstance(shared_styles, dict):
             raise ValueError("The shared style manifest must be a JSON object.")
         if args.styles_only:
-            set_shared_styles(github_catalog, shared_styles)
-            set_shared_styles(r2_catalog, shared_styles)
+            set_shared_styles(catalog, shared_styles)
         else:
-            github_catalog["styles"] = shared_styles
-            r2_catalog["styles"] = shared_styles
+            catalog["styles"] = shared_styles
 
-    write_catalog(args.catalog, github_catalog)
-    write_catalog(args.r2_catalog_output, r2_catalog)
+    write_catalog(args.r2_catalog_output, catalog)
     if args.styles_only:
-        print("Updated GitHub and R2 catalogs for shared styles.", flush=True)
+        print("Updated the R2 catalog for shared styles.", flush=True)
     else:
-        print(f"Updated GitHub and R2 catalogs for {len(updates)} region(s).", flush=True)
-    print(f"R2 catalog contains {len(r2_catalog['regions'])} region(s) and "
-          f"{len(r2_catalog['styles'])} style(s).", flush=True)
+        print(f"Updated the R2 catalog for {len(updates)} region(s).", flush=True)
+    print(f"R2 catalog contains {len(catalog['regions'])} region(s) and "
+          f"{len(catalog['styles'])} style(s).", flush=True)
 
 
 if __name__ == "__main__":
