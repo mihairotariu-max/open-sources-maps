@@ -32,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--build-script", type=Path, required=True)
     parser.add_argument("--work-dir", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--removed-styles-output", type=Path)
     parser.add_argument("--refresh-upstream", action="store_true",
                         help="Publish a new style version only when upstream bundle contents change")
     parser.add_argument("--prune-duplicates", action="store_true")
@@ -65,7 +66,7 @@ def load_configured_styles(config_path: Path) -> list[dict]:
                 raise ValueError(f"Style {style_id} must define {key}.repository and {key}.branch.")
         if not style.get("styleSource", {}).get("styleFile"):
             raise ValueError(f"Style {style_id} must define styleSource.styleFile.")
-    return styles
+    return [style for style in styles if style.get("enabled", True)]
 
 
 def source_refs(style: dict) -> dict[str, str]:
@@ -325,6 +326,7 @@ def main() -> None:
     object_candidates(legacy_release_objects, candidates, "releases/")
     shared_objects = list_objects(args, "styles/")
     object_candidates(shared_objects, candidates, "styles/")
+    previously_known_style_ids = set(candidates)
 
     configured_candidates = {}
     for style_id, style in configured_by_id.items():
@@ -385,6 +387,11 @@ def main() -> None:
         print(f"Shared style ready: {style_id}/{timestamp}/{name}", flush=True)
 
     configured_ids = set(configured_by_id)
+    removed_style_ids = sorted(previously_known_style_ids - configured_ids)
+    if args.removed_styles_output:
+        args.removed_styles_output.parent.mkdir(parents=True, exist_ok=True)
+        args.removed_styles_output.write_text(json.dumps(removed_style_ids) + "\n",
+                                              encoding="utf-8")
     stale_style_keys = []
     for item in legacy_release_objects + shared_objects:
         key = str(item.get("Key") or "")
