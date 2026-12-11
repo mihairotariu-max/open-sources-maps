@@ -43,18 +43,38 @@ jobs:
             exit 1
           fi
           OLD_CATALOG="$RUNNER_TEMP/previous-r2-offline-map-catalog.json"
-          if aws s3 cp "s3://$R2_BUCKET/offline-map-catalog.json" "$OLD_CATALOG" \
-            --endpoint-url "$R2_ENDPOINT" --region auto --only-show-errors; then
+          if aws s3api head-object --bucket "$R2_BUCKET" --key offline-map-catalog.json \
+            --endpoint-url "$R2_ENDPOINT" --region auto >/dev/null 2>&1; then
+            aws s3 cp "s3://$R2_BUCKET/offline-map-catalog.json" "$OLD_CATALOG" \
+              --endpoint-url "$R2_ENDPOINT" --region auto --only-show-errors
             echo "Downloaded the current R2 catalog for change detection."
           else
-            rm -f "$OLD_CATALOG"
+            echo "No R2 catalog exists yet; it will be created when the first package is published."
           fi
-          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
-            "$R2_PUBLIC_BASE_URL/config/offline-map-region-config.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -o "$RUNNER_TEMP/offline-map-region-config.json"
-          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
-            "$R2_PUBLIC_BASE_URL/config/offline-map-styles.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            -o "$RUNNER_TEMP/offline-map-styles.json"
+          STYLE_CONFIG_STATUS=$(curl --retry 3 --retry-delay 2 --max-time 30 --silent --show-error \
+            --output "$RUNNER_TEMP/offline-map-styles.json" --write-out "%{http_code}" \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-styles.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          if [[ "$STYLE_CONFIG_STATUS" == "404" ]]; then
+            echo "No style configuration exists in R2 yet; skipping this scheduled style check."
+            exit 0
+          fi
+          if [[ "$STYLE_CONFIG_STATUS" != "200" ]]; then
+            echo "Could not read the R2 style configuration (HTTP $STYLE_CONFIG_STATUS)." >&2
+            exit 1
+          fi
+          REGION_CONFIG_ARGS=()
+          REGION_CONFIG_STATUS=$(curl --retry 3 --retry-delay 2 --max-time 30 --silent --show-error \
+            --output "$RUNNER_TEMP/offline-map-region-config.json" --write-out "%{http_code}" \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-region-config.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT")
+          if [[ "$REGION_CONFIG_STATUS" == "200" ]]; then
+            REGION_CONFIG_ARGS+=(--regions-config "$RUNNER_TEMP/offline-map-region-config.json")
+          elif [[ "$REGION_CONFIG_STATUS" == "404" ]]; then
+            echo "No region configuration exists in R2 yet; preserving any existing region catalog entries."
+            rm -f "$RUNNER_TEMP/offline-map-region-config.json"
+          else
+            echo "Could not read the R2 region configuration (HTTP $REGION_CONFIG_STATUS)." >&2
+            exit 1
+          fi
           REFRESH_ARGS=()
           if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
             REFRESH_ARGS+=(--refresh-upstream)
@@ -71,7 +91,7 @@ jobs:
             --removed-styles-output "$RUNNER_TEMP/removed-style-ids.json" \
             "${REFRESH_ARGS[@]}"
           python tools/offline-map-generator/update_catalog.py \
-            --regions-config "$RUNNER_TEMP/offline-map-region-config.json" \
+            "${REGION_CONFIG_ARGS[@]}" \
             --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --styles-only \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
