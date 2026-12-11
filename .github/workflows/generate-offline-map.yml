@@ -62,12 +62,17 @@ jobs:
           REGION_ID: ${{ matrix.region.region_id }}
           PBF_URL: ${{ matrix.region.pbf_url }}
           SOURCE_UPDATED_AT: ${{ matrix.region.source_updated_at }}
+          R2_PUBLIC_BASE_URL: https://maps.autodescoperire.ro
         run: |
           set -euo pipefail
+          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-region-config.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o "$RUNNER_TEMP/offline-map-region-config.json"
           python tools/offline-map-generator/build_region.py \
             --region-id "$REGION_ID" \
             --pbf-url "$PBF_URL" \
             --source-updated-at "$SOURCE_UPDATED_AT" \
+            --regions-config "$RUNNER_TEMP/offline-map-region-config.json" \
             --output-root "$RUNNER_TEMP/map-output" \
             --work-root "$RUNNER_TEMP/map-work"
 
@@ -96,11 +101,21 @@ jobs:
           for asset in "${ASSETS[@]}"; do
             object_key="releases/$REGION_ID/$BUILD_TIMESTAMP/$(basename "$asset")"
             echo "Uploading $(basename "$asset") to R2 at $object_key."
-            aws s3 cp "$asset" "s3://$R2_BUCKET/$object_key" \
+            upload_attempt=1
+            until aws s3 cp "$asset" "s3://$R2_BUCKET/$object_key" \
               --endpoint-url "$R2_ENDPOINT" \
               --region auto \
               --cache-control "public,max-age=31536000,immutable" \
-              --only-show-errors
+              --only-show-errors; do
+              if (( upload_attempt >= 3 )); then
+                echo "Upload failed after 3 complete attempts: $object_key" >&2
+                exit 1
+              fi
+              delay=$((15 * 2 ** (upload_attempt - 1)))
+              echo "Upload attempt $upload_attempt/3 failed; retrying from scratch in $delay seconds." >&2
+              sleep "$delay"
+              upload_attempt=$((upload_attempt + 1))
+            done
           done
           python tools/offline-map-generator/prune_r2_versions.py \
             --bucket "$R2_BUCKET" \
@@ -170,6 +185,12 @@ jobs:
           git fetch origin "$GITHUB_REF_NAME"
           git reset --hard "origin/$GITHUB_REF_NAME"
           printf '%s' "$REGIONS_JSON" > "$RUNNER_TEMP/map-regions.json"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-region-config.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o "$RUNNER_TEMP/offline-map-region-config.json"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-styles.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o "$RUNNER_TEMP/offline-map-styles.json"
           gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             > "$RUNNER_TEMP/offline-map-releases.json"
           python - <<'PY'
@@ -202,7 +223,7 @@ jobs:
           PY
           python tools/offline-map-generator/prepare_shared_styles.py \
             --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --styles-config offline-map-styles.json \
+            --styles-config "$RUNNER_TEMP/offline-map-styles.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
             --bucket "$R2_BUCKET" \
             --endpoint-url "$R2_ENDPOINT" \
@@ -210,8 +231,7 @@ jobs:
             --work-dir "$RUNNER_TEMP/shared-style" \
             --output "$RUNNER_TEMP/shared-style-assets.json"
           python tools/offline-map-generator/update_catalog.py \
-            --catalog offline-map-catalog.json \
-            --regions-config offline-map-region-rules.json \
+            --regions-config "$RUNNER_TEMP/offline-map-region-config.json" \
             --batch-json "$RUNNER_TEMP/offline-map-release-batch.json" \
             --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
@@ -221,27 +241,6 @@ jobs:
             echo "R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY must be configured as GitHub Actions secrets." >&2
             exit 1
           fi
-          mapfile -t RELEASE_TAGS < <(python - "$RUNNER_TEMP/offline-map-release-batch.json" <<'PY'
-          import json
-          import sys
-          from pathlib import Path
-
-          for item in json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")):
-              print(item["release"]["tag_name"])
-          PY
-          )
-          for release_tag in "${RELEASE_TAGS[@]}"; do
-            gh release upload "$release_tag" "$R2_CATALOG_PATH" --clobber
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add offline-map-catalog.json
-          if git diff --cached --quiet; then
-            echo "The offline-map catalog already contains these versions."
-          else
-            git commit -m "Update offline map catalog for generated regions"
-            git push origin "HEAD:$GITHUB_REF_NAME"
-          fi
           aws s3 cp "$R2_CATALOG_PATH" "s3://$R2_BUCKET/offline-map-catalog.json" \
             --endpoint-url "$R2_ENDPOINT" \
             --region auto \
@@ -249,7 +248,7 @@ jobs:
             --only-show-errors
           python tools/offline-map-generator/prepare_shared_styles.py \
             --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?cleanup=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --styles-config offline-map-styles.json \
+            --styles-config "$RUNNER_TEMP/offline-map-styles.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
             --bucket "$R2_BUCKET" \
             --endpoint-url "$R2_ENDPOINT" \
@@ -257,4 +256,4 @@ jobs:
             --work-dir "$RUNNER_TEMP/shared-style" \
             --output "$RUNNER_TEMP/shared-style-assets.json" \
             --prune-duplicates
-          echo "Published the updated catalogs to the GitHub branch, releases, and R2."
+          echo "Published the updated catalog to R2."
