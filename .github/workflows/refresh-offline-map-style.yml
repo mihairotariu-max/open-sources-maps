@@ -49,13 +49,19 @@ jobs:
           else
             rm -f "$OLD_CATALOG"
           fi
+          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-region-config.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o "$RUNNER_TEMP/offline-map-region-config.json"
+          curl --retry 3 --retry-all-errors --retry-delay 2 --max-time 30 --fail --silent --show-error \
+            "$R2_PUBLIC_BASE_URL/config/offline-map-styles.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            -o "$RUNNER_TEMP/offline-map-styles.json"
           REFRESH_ARGS=()
           if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
             REFRESH_ARGS+=(--refresh-upstream)
           fi
           python tools/offline-map-generator/prepare_shared_styles.py \
             --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?style-check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
-            --styles-config offline-map-styles.json \
+            --styles-config "$RUNNER_TEMP/offline-map-styles.json" \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
             --bucket "$R2_BUCKET" \
             --endpoint-url "$R2_ENDPOINT" \
@@ -64,8 +70,7 @@ jobs:
             --output "$RUNNER_TEMP/shared-style-assets.json" \
             "${REFRESH_ARGS[@]}"
           python tools/offline-map-generator/update_catalog.py \
-            --catalog offline-map-catalog.json \
-            --regions-config offline-map-region-rules.json \
+            --regions-config "$RUNNER_TEMP/offline-map-region-config.json" \
             --shared-style-json "$RUNNER_TEMP/shared-style-assets.json" \
             --styles-only \
             --r2-public-base-url "$R2_PUBLIC_BASE_URL" \
@@ -75,15 +80,6 @@ jobs:
           if [[ -f "$OLD_CATALOG" ]] && cmp -s "$OLD_CATALOG" "$R2_CATALOG_PATH"; then
             R2_CATALOG_CHANGED=false
             echo "The R2 catalog is unchanged."
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add offline-map-catalog.json
-          if git diff --cached --quiet; then
-            echo "The GitHub catalog already contains the current style."
-          else
-            git commit -m "Update shared offline map style catalog"
-            git push origin "HEAD:$GITHUB_REF_NAME"
           fi
           if [[ "$R2_CATALOG_CHANGED" == true ]]; then
             aws s3 cp "$R2_CATALOG_PATH" "s3://$R2_BUCKET/offline-map-catalog.json" \
