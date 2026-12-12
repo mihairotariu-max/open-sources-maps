@@ -85,7 +85,7 @@ def main() -> None:
 
         fonts_root = bundle / "fonts"
         directory_prefix = str(fonts_source.get("directoryPrefixToStrip") or "")
-        font_stack_directories = {glyph.parent for glyph in font_source_dir.rglob("*.pbf")}
+        font_stack_directories = {glyph.parent for glyph in fonts_extract.rglob("*.pbf")}
         for font_stack in sorted(font_stack_directories):
             font_stack_name = (font_stack.name[len(directory_prefix):]
                                if directory_prefix and font_stack.name.startswith(directory_prefix)
