@@ -85,18 +85,26 @@ def main() -> None:
 
         fonts_root = bundle / "fonts"
         directory_prefix = str(fonts_source.get("directoryPrefixToStrip") or "")
-        for font_stack in font_source_dir.iterdir():
-            if not font_stack.is_dir():
-                continue
+        font_stack_directories = {glyph.parent for glyph in font_source_dir.rglob("*.pbf")}
+        for font_stack in sorted(font_stack_directories):
             font_stack_name = (font_stack.name[len(directory_prefix):]
                                if directory_prefix and font_stack.name.startswith(directory_prefix)
                                else font_stack.name)
-            glyphs = list(font_stack.glob("*.pbf"))
-            if glyphs:
-                destination = fonts_root / font_stack_name
-                destination.mkdir(parents=True, exist_ok=True)
-                for glyph in glyphs:
-                    shutil.copy2(glyph, destination / glyph.name)
+            destination = fonts_root / font_stack_name
+            destination.mkdir(parents=True, exist_ok=True)
+            for glyph in font_stack.glob("*.pbf"):
+                shutil.copy2(glyph, destination / glyph.name)
+
+        # OpenMapTiles does not always publish the italic Noto stack. Preserve the
+        # previous bundle behavior by using regular glyphs for that stack when needed.
+        regular = fonts_root / "Noto Sans Regular"
+        italic = fonts_root / "Noto Sans Italic"
+        if not (italic / "0-255.pbf").is_file() and (regular / "0-255.pbf").is_file():
+            italic.mkdir(parents=True, exist_ok=True)
+            for glyph in regular.glob("*.pbf"):
+                destination = italic / glyph.name
+                if not destination.exists():
+                    shutil.copy2(glyph, destination)
 
         for fallback in fonts_source.get("fallbacks", []):
             source_stack = str(fallback.get("source") or "")
