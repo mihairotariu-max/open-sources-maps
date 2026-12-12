@@ -87,7 +87,7 @@ def main() -> None:
         directory_prefix = str(fonts_source.get("directoryPrefixToStrip") or "Klokantech ")
         font_stack_directories = {glyph.parent for glyph in fonts_extract.rglob("*.pbf")}
         for font_stack in sorted(font_stack_directories):
-            font_stack_name = (font_stack.name[len(directory_prefix):]
+            font_stack_name = (font_stack.name[len(directory_prefix):].lstrip()
                                if directory_prefix and font_stack.name.startswith(directory_prefix)
                                else font_stack.name)
             destination = fonts_root / font_stack_name
