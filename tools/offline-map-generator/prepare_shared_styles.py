@@ -20,6 +20,7 @@ from pathlib import Path
 
 STYLE_PATTERN = re.compile(r"^styles-(.+)-(?P<version>\d{2}\.\d{2}\.\d{4}-\d{2}-\d{2})\.zip$")
 VERSION_FORMAT = "%d.%m.%Y-%H-%M"
+BUNDLE_FORMAT_VERSION = 2
 
 
 def parse_args() -> argparse.Namespace:
@@ -80,6 +81,7 @@ def source_refs(style: dict) -> dict[str, str]:
 
 def style_config_hash(style: dict) -> str:
     build_config = {key: value for key, value in style.items() if key != "displayName"}
+    build_config["bundleFormatVersion"] = BUNDLE_FORMAT_VERSION
     encoded = json.dumps(build_config, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
@@ -343,7 +345,8 @@ def main() -> None:
                 candidate["displayName"] = style.get("displayName") or style_id
             else:
                 candidate = build_style(args, style, upstream_commits, candidate)
-        elif not candidate.get("sha256"):
+        elif (not candidate.get("sha256")
+              or candidate.get("configHash") != style_config_hash(style)):
             candidate = build_style(args, style, None, candidate)
         else:
             candidate = dict(candidate)
