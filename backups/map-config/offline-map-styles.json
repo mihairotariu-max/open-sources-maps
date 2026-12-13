@@ -20,6 +20,29 @@
           "Noto Sans Bold"
         ]
       }
+    },
+    {
+      "id": "dark-matter",
+      "displayName": "Dark Matter",
+      "enabled": true,
+      "styleSource": {
+        "repository": "openmaptiles/dark-matter-gl-style",
+        "branch": "master",
+        "styleFile": "style.json"
+      },
+      "fontsSource": {
+        "repository": "openmaptiles/fonts",
+        "branch": "gh-pages",
+        "directoryPrefixToStrip": "Klokantech",
+        "requiredStacks": [
+          "Metropolis Medium Italic",
+          "Noto Sans Italic",
+          "Metropolis Regular",
+          "Noto Sans Regular",
+          "Metropolis Light",
+          "Metropolis Light Italic"
+        ]
+      }
     }
   ]
 }
