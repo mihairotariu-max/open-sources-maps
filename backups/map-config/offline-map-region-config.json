@@ -2,18 +2,6 @@
   "schemaVersion": 1,
   "sources": [
     {
-      "id": "malaysia-singapore-brunei",
-      "name": "Malaysia, Singapore, and Brunei",
-      "geofabrikRegionId": "malaysia-singapore-brunei",
-      "keepRegions": [
-        {
-          "regionId": "singapore",
-          "name": "Singapore",
-          "boundaryUrl": "https://maps.autodescoperire.ro/boundaries/geoboundaries/SGP/058b21c7623455c59326aea8adac6f5d4e2de9a37c35445e4bc806dc429bb56d.poly"
-        }
-      ]
-    },
-    {
       "id": "romania",
       "name": "Romania",
       "geofabrikRegionId": "romania"
