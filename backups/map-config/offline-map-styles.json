@@ -43,6 +43,71 @@
           "Metropolis Light Italic"
         ]
       }
+    },
+    {
+      "id": "maptiler-basic",
+      "displayName": "MapTiler Basic",
+      "enabled": true,
+      "styleSource": {
+        "repository": "openmaptiles/maptiler-basic-gl-style",
+        "branch": "master",
+        "styleFile": "style.json"
+      },
+      "fontsSource": {
+        "repository": "openmaptiles/fonts",
+        "branch": "gh-pages",
+        "directoryPrefixToStrip": "Klokantech",
+        "requiredStacks": [
+          "Noto Sans Regular",
+          "Noto Sans Bold"
+        ]
+      }
+    },
+    {
+      "id": "positron",
+      "displayName": "Positron",
+      "enabled": true,
+      "styleSource": {
+        "repository": "openmaptiles/positron-gl-style",
+        "branch": "master",
+        "styleFile": "style.json"
+      },
+      "fontsSource": {
+        "repository": "openmaptiles/fonts",
+        "branch": "gh-pages",
+        "directoryPrefixToStrip": "Klokantech",
+        "requiredStacks": [
+          "Metropolis Medium Italic",
+          "Noto Sans Italic",
+          "Metropolis Regular",
+          "Noto Sans Regular",
+          "Metropolis Light",
+          "Metropolis Light Italic"
+        ]
+      }
+    },
+    {
+      "id": "fiord-color",
+      "displayName": "Fiord Color",
+      "enabled": true,
+      "styleSource": {
+        "repository": "openmaptiles/fiord-color-gl-style",
+        "branch": "master",
+        "styleFile": "style.json"
+      },
+      "fontsSource": {
+        "repository": "openmaptiles/fonts",
+        "branch": "gh-pages",
+        "directoryPrefixToStrip": "Klokantech",
+        "requiredStacks": [
+          "Metropolis Medium Italic",
+          "Noto Sans Italic",
+          "Metropolis Regular",
+          "Noto Sans Regular",
+          "Metropolis Light",
+          "Metropolis Light Italic"
+        ]
+      }
     }
   ]
 }
