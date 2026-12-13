@@ -75,10 +75,9 @@ jobs:
             echo "Could not read the R2 region configuration (HTTP $REGION_CONFIG_STATUS)." >&2
             exit 1
           fi
-          REFRESH_ARGS=()
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-            REFRESH_ARGS+=(--refresh-upstream)
-          fi
+          # Manual runs must also compare upstream commits. Styles without
+          # sourceCommits metadata otherwise look unchanged and are skipped.
+          REFRESH_ARGS=(--refresh-upstream)
           python tools/offline-map-generator/prepare_shared_styles.py \
             --catalog-url "$R2_PUBLIC_BASE_URL/offline-map-catalog.json?style-check=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
             --styles-config "$RUNNER_TEMP/offline-map-styles.json" \
