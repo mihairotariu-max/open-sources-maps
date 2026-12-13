@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import gzip
 import json
 import shutil
 import tempfile
@@ -17,6 +18,124 @@ def download(url: str, destination: Path) -> None:
     request = urllib.request.Request(url, headers={"User-Agent": "Postie-Offline-Map-Builder"})
     with urllib.request.urlopen(request, timeout=60) as response, destination.open("wb") as output:
         shutil.copyfileobj(response, output, length=1024 * 1024)
+
+
+def read_varint(data: bytes, offset: int) -> tuple[int, int]:
+    value = 0
+    shift = 0
+    while offset < len(data):
+        byte = data[offset]
+        offset += 1
+        value |= (byte & 0x7f) << shift
+        if byte < 0x80:
+            return value, offset
+        shift += 7
+        if shift >= 70:
+            break
+    raise ValueError("Invalid varint in glyph PBF.")
+
+
+def protobuf_fields(data: bytes):
+    offset = 0
+    while offset < len(data):
+        key, offset = read_varint(data, offset)
+        field_number, wire_type = key >> 3, key & 7
+        if field_number == 0:
+            raise ValueError("Invalid field number in glyph PBF.")
+        if wire_type == 0:
+            value, offset = read_varint(data, offset)
+        elif wire_type == 1:
+            end = offset + 8
+            if end > len(data):
+                raise ValueError("Truncated fixed64 field in glyph PBF.")
+            value, offset = data[offset:end], end
+        elif wire_type == 2:
+            length, offset = read_varint(data, offset)
+            end = offset + length
+            if end > len(data):
+                raise ValueError("Truncated length-delimited field in glyph PBF.")
+            value, offset = data[offset:end], end
+        elif wire_type == 5:
+            end = offset + 4
+            if end > len(data):
+                raise ValueError("Truncated fixed32 field in glyph PBF.")
+            value, offset = data[offset:end], end
+        else:
+            raise ValueError(f"Unsupported wire type {wire_type} in glyph PBF.")
+        yield field_number, wire_type, value
+
+
+def encode_varint(value: int) -> bytes:
+    encoded = bytearray()
+    while value > 0x7f:
+        encoded.append((value & 0x7f) | 0x80)
+        value >>= 7
+    encoded.append(value)
+    return bytes(encoded)
+
+
+def encode_bytes_field(field_number: int, value: bytes) -> bytes:
+    return (encode_varint((field_number << 3) | 2)
+            + encode_varint(len(value)) + value)
+
+
+def read_glyph_stack(path: Path) -> tuple[str, str, dict[int, bytes], bool]:
+    payload = path.read_bytes()
+    compressed = payload.startswith(b"\x1f\x8b")
+    if compressed:
+        payload = gzip.decompress(payload)
+    stacks = [value for field, wire, value in protobuf_fields(payload)
+              if field == 1 and wire == 2]
+    if not stacks:
+        raise ValueError(f"Glyph PBF has no font stack: {path}")
+    name = ""
+    glyph_range = path.stem
+    glyphs: dict[int, bytes] = {}
+    for stack in stacks:
+        for field, wire, value in protobuf_fields(stack):
+            if field == 1 and wire == 2:
+                name = value.decode("utf-8")
+            elif field == 2 and wire == 2:
+                glyph_range = value.decode("utf-8")
+            elif field == 3 and wire == 2:
+                glyph_id = next((field_value for field_number, field_wire, field_value
+                                 in protobuf_fields(value)
+                                 if field_number == 1 and field_wire == 0), None)
+                if glyph_id is not None:
+                    glyphs.setdefault(glyph_id, value)
+    return name, glyph_range, glyphs, compressed
+
+
+def composite_font_stack(fonts_root: Path, stack_names: list[str]) -> Path:
+    composite_name = ",".join(stack_names)
+    source_directories = [fonts_root / name for name in stack_names]
+    range_names = sorted({glyph.name for directory in source_directories
+                          if directory.is_dir() for glyph in directory.glob("*.pbf")})
+    destination = fonts_root / composite_name
+    for range_name in range_names:
+        merged_glyphs: dict[int, bytes] = {}
+        glyph_range = Path(range_name).stem
+        compressed = False
+        for directory in source_directories:
+            source = directory / range_name
+            if not source.is_file():
+                continue
+            _, glyph_range, glyphs, source_compressed = read_glyph_stack(source)
+            compressed = compressed or source_compressed
+            for glyph_id, glyph in glyphs.items():
+                merged_glyphs.setdefault(glyph_id, glyph)
+        if not merged_glyphs:
+            continue
+        stack_payload = (encode_bytes_field(1, composite_name.encode("utf-8"))
+                         + encode_bytes_field(2, glyph_range.encode("utf-8")))
+        for glyph_id in sorted(merged_glyphs):
+            stack_payload += encode_bytes_field(3, merged_glyphs[glyph_id])
+        output = encode_bytes_field(1, stack_payload)
+        if compressed:
+            output = gzip.compress(output, mtime=0)
+        destination.mkdir(parents=True, exist_ok=True)
+        (destination / range_name).write_bytes(output)
+    return destination
 
 
 def main() -> None:
@@ -117,10 +236,27 @@ def main() -> None:
                     destination = target_directory / glyph.name
                     if not destination.exists():
                         shutil.copy2(glyph, destination)
+
+        composite_stacks = set()
+        for layer in style.get("layers", []):
+            layout = layer.get("layout") or {}
+            font_stack = layout.get("text-font")
+            if isinstance(font_stack, list):
+                names = [str(name) for name in font_stack if str(name)]
+                if len(names) > 1:
+                    composite_stacks.add(tuple(names))
+        for stack_names in sorted(composite_stacks):
+            composite_font_stack(fonts_root, list(stack_names))
+
         missing = [stack for stack in required_stacks
                    if not (fonts_root / stack / "0-255.pbf").is_file()]
         if missing:
             raise RuntimeError("Required 0-255 glyph files are missing: " + ", ".join(missing))
+        missing_composites = [",".join(stack) for stack in composite_stacks
+                              if not (fonts_root / ",".join(stack) / "0-255.pbf").is_file()]
+        if missing_composites:
+            raise RuntimeError("Required composite 0-255 glyph files are missing: "
+                               + ", ".join(missing_composites))
 
         with zipfile.ZipFile(args.output, "w", compression=zipfile.ZIP_DEFLATED,
                              compresslevel=6) as archive:
