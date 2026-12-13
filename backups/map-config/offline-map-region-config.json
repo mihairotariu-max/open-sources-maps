@@ -12,6 +12,21 @@
           "boundaryUrl": "https://maps.autodescoperire.ro/boundaries/geoboundaries/SGP/058b21c7623455c59326aea8adac6f5d4e2de9a37c35445e4bc806dc429bb56d.poly"
         }
       ]
+    },
+    {
+      "id": "romania",
+      "name": "Romania",
+      "geofabrikRegionId": "romania"
+    },
+    {
+      "id": "paraguay",
+      "name": "Paraguay",
+      "geofabrikRegionId": "paraguay"
+    },
+    {
+      "id": "greece",
+      "name": "Greece",
+      "geofabrikRegionId": "greece"
     }
   ]
 }
